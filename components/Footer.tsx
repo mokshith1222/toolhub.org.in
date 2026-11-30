@@ -27,6 +27,11 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
+                <Link href="/tools/fuel-cost-calculator" className="hover:text-white transition-colors">
+                  ⛽ Fuel Cost Calculator
+                </Link>
+              </li>
+              <li>
                 <Link href="/tools/speed-converter" className="hover:text-white transition-colors">
                   🔁 Speed Unit Converter
                 </Link>
@@ -34,6 +39,11 @@ export default function Footer() {
               <li>
                 <Link href="/tools/speed-distance-time" className="hover:text-white transition-colors">
                   ⏱️ Speed, Distance & Time
+                </Link>
+              </li>
+              <li>
+                <Link href="/guides" className="hover:text-white transition-colors">
+                  📖 Travel &amp; Fuel Guides
                 </Link>
               </li>
               <li>

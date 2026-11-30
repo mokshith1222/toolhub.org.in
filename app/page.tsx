@@ -2,24 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "ToolHub – Free Browser-Based Online Tools & Utilities",
+  title: "ToolHub – Free Online Calculators, Fuel Cost & Speed Converters",
   description:
-    "ToolHub offers free, browser-based online tools including a Speed Unit Converter, Speed-Distance-Time Calculator, and real-time GPS Speedometer. No apps or signups needed.",
+    "ToolHub offers free, browser-based online tools including a Fuel Cost & Mileage Calculator, Speed Unit Converter, Speed-Distance-Time Calculator, and GPS Speedometer.",
   alternates: { canonical: "https://toolhub.org.in" },
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: "ToolHub",
     url: "https://toolhub.org.in",
-    title: "ToolHub – Free Browser-Based Online Tools",
+    title: "ToolHub – Free Online Calculators & Converters",
     description:
-      "Instant, lightweight web utilities — speed conversion, travel calculations, and live GPS metrics. 100% free with no install.",
+      "Instant browser utilities — Indian Fuel Cost Calculator, Speed Converter, Speed-Distance-Time Calculator, and practical guides. Free with no signup.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ToolHub – Free Browser-Based Online Tools",
+    title: "ToolHub – Free Online Calculators & Converters",
     description:
-      "Instant, lightweight web utilities — speed conversion, travel calculations, and live GPS metrics. 100% free with no install.",
+      "Instant browser utilities — Indian Fuel Cost Calculator, Speed Converter, Speed-Distance-Time Calculator, and practical guides. Free with no signup.",
   },
 };
 
@@ -153,7 +153,7 @@ export default function HomePage() {
       <section className="bg-gray-900 border-y border-gray-800 py-8 px-4">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {[
-            { label: "Active Utilities", value: "3" },
+            { label: "Active Utilities", value: "4" },
             { label: "App Download", value: "Zero" },
             { label: "Account Required", value: "None" },
             { label: "Cost", value: "100% Free" },
@@ -176,7 +176,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
             {workingTools.map((tool) => (
               <div
                 key={tool.name}
@@ -234,6 +234,53 @@ export default function HomePage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+          {/* Practical Guides */}
+          <div className="mt-10 bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-white">Practical Travel &amp; Fuel Guides</h2>
+                <p className="text-sm text-gray-400">
+                  Step-by-step formulas, mileage calculation methods, and Indian driving comparisons.
+                </p>
+              </div>
+              <Link
+                href="/guides"
+                className="text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors whitespace-nowrap"
+              >
+                Browse All Guides →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Link
+                href="/guides/car-running-cost-per-km-india"
+                className="p-5 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
+              >
+                <div className="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1">
+                  New Guide
+                </div>
+                <h3 className="text-white font-bold text-base group-hover:text-blue-400 transition-colors mb-1.5">
+                  Car Running Cost Per KM in India: Formula, Mileage &amp; Fuel Comparison
+                </h3>
+                <p className="text-xs text-gray-400 leading-relaxed">
+                  Calculate fuel running costs, measure real-world mileage with the tank-to-tank method, and compare Petrol, Diesel, CNG, and EV expenses.
+                </p>
+              </Link>
+              <Link
+                href="/guides/petrol-cost-for-100-km"
+                className="p-5 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
+              >
+                <div className="text-xs font-semibold text-green-400 uppercase tracking-wider mb-1">
+                  Travel Math
+                </div>
+                <h3 className="text-white font-bold text-base group-hover:text-blue-400 transition-colors mb-1.5">
+                  How Much Petrol Will a 100 km Trip Cost? Formula &amp; Examples
+                </h3>
+                <p className="text-xs text-gray-400 leading-relaxed">
+                  Quick calculations for 100 km trips across motorcycles, scooters, hatchbacks, sedans, and SUVs.
+                </p>
+              </Link>
             </div>
           </div>
         </div>

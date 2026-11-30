@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Online Web Tools Directory – Calculators & Converters",
   description:
-    "Explore free online browser tools on ToolHub — Speed Converter, Speed Distance Time Calculator, and real-time GPS Speedometer. No downloads or signups required.",
+    "Explore free online browser tools on ToolHub — Fuel Cost & Mileage Calculator, Speed Converter, Speed Distance Time Calculator, and GPS Speedometer.",
   alternates: { canonical: "https://toolhub.org.in/tools" },
   openGraph: {
     type: "website",
@@ -199,6 +199,22 @@ export default function ToolsPage() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Guides Cross-Link */}
+      <div className="mt-10 bg-gray-900 border border-gray-800 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-bold text-white mb-1">Looking for worked formulas and driving guides?</h2>
+          <p className="text-xs text-gray-400">
+            Read our guides on car running cost per km in India and 100 km petrol expenses.
+          </p>
+        </div>
+        <Link
+          href="/guides"
+          className="bg-gray-800 hover:bg-gray-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl border border-gray-700 transition-colors whitespace-nowrap"
+        >
+          Explore Guides →
+        </Link>
       </div>
     </div>
   );

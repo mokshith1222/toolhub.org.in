@@ -45,8 +45,8 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2 className="text-xl font-bold text-white mb-3">2. Client-Side Tool Processing</h2>
           <p>
-            The calculators and conversion utilities hosted on ToolHub (including the Speed Unit
-            Converter and the Speed Distance Time Calculator) execute entirely inside your local web browser using
+            The calculators and conversion utilities hosted on ToolHub (including the Fuel Cost &amp; Mileage
+            Calculator, Speed Unit Converter, and Speed Distance Time Calculator) execute entirely inside your local web browser using
             client-side JavaScript.
           </p>
           <p className="mt-2">

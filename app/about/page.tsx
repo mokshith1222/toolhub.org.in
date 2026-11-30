@@ -79,7 +79,18 @@ export default function AboutPage() {
               , which utilizes device GPS and browser location services to compute and display real-time travel speed.
             </li>
             <li>
-              <strong className="text-gray-200">Upcoming Utilities:</strong> Fuel mileage calculators,
+              <strong className="text-gray-200">Fuel &amp; Commute Economics:</strong> Our{" "}
+              <Link href="/tools/fuel-cost-calculator" className="text-blue-400 hover:underline">
+                Fuel Cost &amp; Mileage Calculator
+              </Link>{" "}
+              and{" "}
+              <Link href="/guides" className="text-blue-400 hover:underline">
+                driving guides
+              </Link>{" "}
+              to estimate trip budgets, running cost per km, and monthly commute expenses.
+            </li>
+            <li>
+              <strong className="text-gray-200">Upcoming Utilities:</strong> Regional land area converters,
               text analysis counters, and connection diagnostics.
             </li>
           </ul>

@@ -226,7 +226,7 @@ export default function FuelCostCalculatorPage() {
             </div>
 
             <div className="bg-gray-950 border border-gray-800 rounded-xl p-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">Highway Highway (Diesel)</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">Highway Cruising (Diesel)</span>
               <p className="text-sm text-white font-medium mt-1 mb-2">600 km Highway Journey</p>
               <ul className="text-xs text-gray-400 space-y-1">
                 <li>• Fuel: Diesel at ₹88/L</li>
@@ -367,7 +367,29 @@ export default function FuelCostCalculatorPage() {
         {/* Related Tools & Guides Navigation */}
         <div className="mt-8 bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
           <h2 className="text-xl font-bold text-white mb-4">Related Travel Tools &amp; Guides</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Link
+              href="/guides/car-running-cost-per-km-india"
+              className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
+            >
+              <h3 className="text-white font-semibold group-hover:text-blue-400 transition-colors">
+                🚗 Car Running Cost Per KM Guide
+              </h3>
+              <p className="text-xs text-gray-400 mt-1">
+                Learn the formula, tank-to-tank mileage method, and compare Petrol, Diesel, CNG, and EV costs.
+              </p>
+            </Link>
+            <Link
+              href="/guides/petrol-cost-for-100-km"
+              className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
+            >
+              <h3 className="text-white font-semibold group-hover:text-blue-400 transition-colors">
+                📖 100 km Petrol Guide
+              </h3>
+              <p className="text-xs text-gray-400 mt-1">
+                Read our worked formula, vehicle mileage benchmarks, and running cost examples.
+              </p>
+            </Link>
             <Link
               href="/tools/speed-distance-time"
               className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
@@ -388,17 +410,6 @@ export default function FuelCostCalculatorPage() {
               </h3>
               <p className="text-xs text-gray-400 mt-1">
                 Convert speed values across km/h, mph, knots, and m/s with mathematical precision.
-              </p>
-            </Link>
-            <Link
-              href="/guides/petrol-cost-for-100-km"
-              className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
-            >
-              <h3 className="text-white font-semibold group-hover:text-blue-400 transition-colors">
-                📖 100 km Petrol Guide
-              </h3>
-              <p className="text-xs text-gray-400 mt-1">
-                Read our worked formula, vehicle mileage benchmarks, and running cost examples.
               </p>
             </Link>
           </div>

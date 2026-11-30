@@ -29,6 +29,11 @@ export default function Navbar() {
             </Link>
           </li>
           <li>
+            <Link href="/guides" className="hover:text-white transition-colors">
+              Guides
+            </Link>
+          </li>
+          <li>
             <Link href="/about" className="hover:text-white transition-colors">
               About
             </Link>
@@ -72,6 +77,7 @@ export default function Navbar() {
           <ul className="flex flex-col gap-3 text-sm text-gray-300 mt-3">
             <li><Link href="/" onClick={() => setOpen(false)} className="hover:text-white block">Home</Link></li>
             <li><Link href="/tools" onClick={() => setOpen(false)} className="hover:text-white block">Tools</Link></li>
+            <li><Link href="/guides" onClick={() => setOpen(false)} className="hover:text-white block">Guides</Link></li>
             <li><Link href="/about" onClick={() => setOpen(false)} className="hover:text-white block">About</Link></li>
             <li><Link href="/contact" onClick={() => setOpen(false)} className="hover:text-white block">Contact</Link></li>
           </ul>

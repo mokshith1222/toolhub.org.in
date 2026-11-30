@@ -30,16 +30,24 @@ const articleSchema = {
   description:
     "A practical, mathematical guide explaining how to calculate petrol volume, total fuel expenditure, and cost per kilometre for a 100 km trip in India.",
   url: "https://toolhub.org.in/guides/petrol-cost-for-100-km",
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": "https://toolhub.org.in/guides/petrol-cost-for-100-km",
+  },
   inLanguage: "en-IN",
   author: {
-    "@type": "Organization",
-    name: "ToolHub Editorial Team",
+    "@type": "Person",
+    name: "Mokshith Naik",
     url: "https://toolhub.org.in/about",
   },
   publisher: {
     "@type": "Organization",
     name: "ToolHub",
     url: "https://toolhub.org.in",
+    logo: {
+      "@type": "ImageObject",
+      url: "https://toolhub.org.in/logo.png",
+    },
   },
   datePublished: "2026-11-23T00:00:00.000Z",
   dateModified: "2026-11-23T00:00:00.000Z",
@@ -106,7 +114,7 @@ const breadcrumbSchema = {
       "@type": "ListItem",
       position: 2,
       name: "Guides",
-      item: "https://toolhub.org.in/tools",
+      item: "https://toolhub.org.in/guides",
     },
     {
       "@type": "ListItem",
@@ -144,14 +152,12 @@ export default function PetrolCostFor100KmGuide() {
             </li>
             <li>/</li>
             <li>
-              <Link href="/tools" className="hover:text-blue-400 transition-colors">
-                Tools
+              <Link href="/guides" className="hover:text-blue-400 transition-colors">
+                Guides
               </Link>
             </li>
             <li>/</li>
-            <li className="text-gray-200 font-medium">Guides</li>
-            <li>/</li>
-            <li className="text-gray-400 truncate max-w-xs sm:max-w-none">Petrol Cost for 100 km</li>
+            <li className="text-gray-200 font-medium truncate max-w-xs sm:max-w-none">Petrol Cost for 100 km</li>
           </ol>
         </nav>
 
@@ -426,12 +432,20 @@ export default function PetrolCostFor100KmGuide() {
           >
             ← Calculate Fuel for Custom Distance in the Fuel Cost Calculator
           </Link>
-          <Link
-            href="/tools"
-            className="text-sm text-gray-400 hover:text-white transition-colors"
-          >
-            Explore all ToolHub Tools →
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/guides/car-running-cost-per-km-india"
+              className="text-sm text-gray-300 hover:text-blue-400 transition-colors"
+            >
+              Car Running Cost Per KM Guide →
+            </Link>
+            <Link
+              href="/guides"
+              className="text-sm text-gray-400 hover:text-white transition-colors"
+            >
+              All Guides →
+            </Link>
+          </div>
         </div>
       </article>
     </>
