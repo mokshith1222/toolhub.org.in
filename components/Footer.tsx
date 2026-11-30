@@ -42,6 +42,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/tools/land-area-converter" className="hover:text-white transition-colors">
+                  📐 Indian Land Area Converter
+                </Link>
+              </li>
+              <li>
                 <Link href="/guides" className="hover:text-white transition-colors">
                   📖 Travel &amp; Fuel Guides
                 </Link>

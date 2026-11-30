@@ -3,9 +3,9 @@ import Link from "next/link";
 import SpeedDistanceTimeCalculator from "@/components/SpeedDistanceTimeCalculator";
 
 export const metadata: Metadata = {
-  title: "Speed Distance Time Calculator – Calculate Speed, Time & Distance",
+  title: "Speed Distance Time Calculator – Formula & Math",
   description:
-    "Free speed distance time calculator: find speed from distance and time, calculate distance using speed and time, or solve journey duration. Step-by-step formulas & FAQs.",
+    "Free speed distance time calculator: find average speed, journey distance, or trip travel time with automatic unit conversions and worked examples.",
   alternates: { canonical: "https://toolhub.org.in/tools/speed-distance-time" },
   openGraph: {
     type: "website",

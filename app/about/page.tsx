@@ -90,8 +90,15 @@ export default function AboutPage() {
               to estimate trip budgets, running cost per km, and monthly commute expenses.
             </li>
             <li>
-              <strong className="text-gray-200">Upcoming Utilities:</strong> Regional land area converters,
-              text analysis counters, and connection diagnostics.
+              <strong className="text-gray-200">Regional Measurement Converters:</strong> Our{" "}
+              <Link href="/tools/land-area-converter" className="text-blue-400 hover:underline">
+                Indian Land Area Converter
+              </Link>{" "}
+              for Guntha, Cent, Bigha, Ground, Ankanam, Gaj, Acre, Hectare, and Square Feet.
+            </li>
+            <li>
+              <strong className="text-gray-200">Upcoming Utilities:</strong> Text analysis counters
+              and connection diagnostics.
             </li>
           </ul>
         </section>

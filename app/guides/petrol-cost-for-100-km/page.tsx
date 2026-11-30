@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "How Much Petrol Will a 100 km Trip Cost? Formula, Mileage & Examples",
+  title: {
+    absolute: "100 km Petrol Cost in India: Formula, Mileage & Examples",
+  },
   description:
-    "Learn how to calculate petrol cost and litres needed for a 100 km journey. Includes step-by-step math formulas, vehicle mileage comparison, and practical Indian driving examples.",
+    "Calculate petrol litres and cost in ₹ for a 100 km trip in India. Includes step-by-step formulas and examples for bikes, scooters, hatchbacks, sedans, and SUVs.",
   alternates: { canonical: "https://toolhub.org.in/guides/petrol-cost-for-100-km" },
   openGraph: {
     type: "article",

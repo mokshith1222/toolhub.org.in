@@ -52,6 +52,15 @@ const workingTools = [
     external: false,
   },
   {
+    name: "Indian Land Area Converter",
+    description:
+      "Convert Indian land measurement units including Guntha, Cent, Bigha, Ground, Ankanam, Gaj, Acres, Hectares, and Square Feet.",
+    href: "/tools/land-area-converter",
+    icon: "📐",
+    tags: ["Land Measurement", "Guntha / Cent / Bigha", "Converter"],
+    external: false,
+  },
+  {
     name: "Free Online GPS Speedometer",
     description:
       "Measure your real-time travel speed in km/h or mph directly using device GPS and location services in your mobile browser. Displays current speed and travel metrics.",
@@ -63,13 +72,6 @@ const workingTools = [
 ];
 
 const plannedTools = [
-  {
-    name: "Indian Land Area Converter",
-    description:
-      "Convert Indian regional land measurements including Guntha, Cent, Bigha, Ground, Ankanam, Acres, and Square Feet.",
-    icon: "📐",
-    tags: ["Land Measurement", "Regional Units", "Converter"],
-  },
   {
     name: "Internet Speed Test",
     description:

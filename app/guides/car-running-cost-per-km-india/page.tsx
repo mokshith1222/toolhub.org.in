@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Car Running Cost Per KM in India: Formula, Mileage & Fuel Comparison",
+  title: {
+    absolute: "Car Running Cost Per KM in India: Formula & Comparison",
+  },
   description:
     "Learn how to calculate car running cost per km in India. Discover the formula, tank-to-tank mileage method, and compare Petrol, Diesel, CNG, and EV costs.",
   alternates: { canonical: "https://toolhub.org.in/guides/car-running-cost-per-km-india" },

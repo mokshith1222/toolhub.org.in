@@ -55,6 +55,16 @@ const workingTools = [
     external: false,
   },
   {
+    name: "Indian Land Area Converter",
+    description:
+      "Convert Indian property and agricultural units including Square Feet, Gaj, Guntha, Cent, Acre, Hectare, Ground, Ankanam, and Bigha.",
+    href: "/tools/land-area-converter",
+    icon: "📐",
+    badge: "New Tool",
+    badgeColor: "bg-blue-950 text-blue-300 border-blue-800/60",
+    external: false,
+  },
+  {
     name: "GPS Speedometer",
     description:
       "Measure real-time traveling speed in km/h or mph directly using device GPS and location services in your mobile browser. Displays live speed and signal metrics.",
@@ -67,11 +77,6 @@ const workingTools = [
 ];
 
 const upcomingTools = [
-  {
-    name: "Indian Land Area Converter",
-    description: "Convert regional land units including Guntha, Cent, Bigha, and Ankanam to Square Feet.",
-    icon: "📐",
-  },
   {
     name: "Internet Speed Test",
     description: "Measure browser network throughput and ping without third-party plugins.",
@@ -153,7 +158,7 @@ export default function HomePage() {
       <section className="bg-gray-900 border-y border-gray-800 py-8 px-4">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {[
-            { label: "Active Utilities", value: "4" },
+            { label: "Active Utilities", value: "5" },
             { label: "App Download", value: "Zero" },
             { label: "Account Required", value: "None" },
             { label: "Cost", value: "100% Free" },
@@ -176,7 +181,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
             {workingTools.map((tool) => (
               <div
                 key={tool.name}

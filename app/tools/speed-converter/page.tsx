@@ -3,9 +3,9 @@ import Link from "next/link";
 import SpeedConverter from "@/components/SpeedConverter";
 
 export const metadata: Metadata = {
-  title: "Speed Unit Converter – km/h to mph, m/s, Knots & Mach",
+  title: "Speed Converter – km/h to mph, m/s & Knots",
   description:
-    "Free speed converter: convert km/h to mph, mph to km/h, km/h to m/s, and knots in real time. Features formulas, conversion tables, worked examples, and FAQs.",
+    "Free speed unit converter: convert km/h to mph, mph to km/h, m/s, knots, ft/s, and Mach instantly with conversion formulas, tables, and worked examples.",
   alternates: { canonical: "https://toolhub.org.in/tools/speed-converter" },
   openGraph: {
     type: "website",

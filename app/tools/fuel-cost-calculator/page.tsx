@@ -3,9 +3,9 @@ import Link from "next/link";
 import FuelCostCalculator from "@/components/FuelCostCalculator";
 
 export const metadata: Metadata = {
-  title: "Fuel Cost Calculator – Petrol, Diesel, CNG & EV Trip Expense",
+  title: "Fuel Cost Calculator – Petrol, Diesel, CNG & EV",
   description:
-    "Calculate journey fuel expenses, total fuel needed, and cost per kilometre in ₹ for Petrol, Diesel, CNG, and EVs. Split fuel costs with travel companions easily.",
+    "Free Fuel Cost Calculator for India. Estimate trip fuel expenses, litres needed, cost per km, and monthly commute budgets for Petrol, Diesel, CNG, and EVs.",
   alternates: { canonical: "https://toolhub.org.in/tools/fuel-cost-calculator" },
   openGraph: {
     type: "website",
