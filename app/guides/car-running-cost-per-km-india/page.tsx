@@ -37,6 +37,7 @@ const articleSchema = {
     "@id": "https://toolhub.org.in/guides/car-running-cost-per-km-india",
   },
   inLanguage: "en-IN",
+  image: ["https://toolhub.org.in/logo.png"],
   datePublished: "2026-11-30T00:00:00.000Z",
   dateModified: "2026-11-30T00:00:00.000Z",
   author: {

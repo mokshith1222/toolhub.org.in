@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "ToolHub – Free Online Calculators, Fuel Cost & Speed Converters",
+  title: {
+    absolute: "ToolHub – Free Online Calculators & Converters",
+  },
   description:
-    "ToolHub offers free, browser-based online tools including a Fuel Cost & Mileage Calculator, Speed Unit Converter, Speed-Distance-Time Calculator, and GPS Speedometer.",
+    "Free online tools for India: Fuel Cost Calculator, Land Area Converter (Guntha/Cent/Bigha), Speed Converter & Travel Calculators. No signup.",
   alternates: { canonical: "https://toolhub.org.in" },
   openGraph: {
     type: "website",

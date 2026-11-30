@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy – ToolHub",
+  title: "Privacy Policy",
   description:
     "Read the ToolHub Privacy Policy. Transparent information on client-side processing, cookies, advertising integration, and hosting logs.",
   alternates: { canonical: "https://toolhub.org.in/privacy-policy" },

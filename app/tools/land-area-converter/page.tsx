@@ -5,7 +5,7 @@ import LandAreaConverter from "@/components/LandAreaConverter";
 export const metadata: Metadata = {
   title: "Land Area Converter India – Guntha, Cent, Bigha",
   description:
-    "Convert Indian land area units instantly: Square Feet, Square Yards (Gaj), Guntha, Cent, Acre, Hectare, Ground, Ankanam, and Bigha with clear conversion formulas.",
+    "Convert Indian land units instantly: Sq Ft, Gaj, Guntha, Cent, Acre, Hectare, Ground, Ankanam & Bigha. Includes conversion table and formulas.",
   alternates: { canonical: "https://toolhub.org.in/tools/land-area-converter" },
   openGraph: {
     type: "website",

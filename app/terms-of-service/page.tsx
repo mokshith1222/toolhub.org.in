@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service – ToolHub",
+  title: "Terms of Service",
   description:
     "Read the ToolHub Terms of Service. Clear terms governing the use of our free web utilities and calculators.",
   alternates: { canonical: "https://toolhub.org.in/terms-of-service" },

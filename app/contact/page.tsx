@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact ToolHub – Inquiries & Suggestions",
+  title: "Contact – Feedback & Suggestions",
   description:
     "Get in touch with the creator of ToolHub. Send feedback, suggest new mathematical or conversion utilities, or report an issue.",
   alternates: { canonical: "https://toolhub.org.in/contact" },

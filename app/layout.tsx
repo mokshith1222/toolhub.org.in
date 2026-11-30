@@ -35,13 +35,15 @@ export const metadata: Metadata = {
     siteName: "ToolHub",
     title: "ToolHub – Free Online Tools for Everyday Use",
     description:
-      "Free browser-based tools — GPS speedometer, converters, and more. No signup, no app. Just open and use.",
+      "Free browser-based tools — Fuel Cost Calculator, Land Area Converter, Speed Converter, and more. No signup, no app.",
+    images: [{ url: "https://toolhub.org.in/logo.png", width: 512, height: 512, alt: "ToolHub Logo" }],
   },
   twitter: {
     card: "summary",
     title: "ToolHub – Free Online Tools",
     description:
-      "Free browser-based tools — GPS speedometer, converters, and more. No signup, no app.",
+      "Free browser-based tools — Fuel Cost Calculator, Land Area Converter, Speed Converter, and more. No signup.",
+    images: ["https://toolhub.org.in/logo.png"],
   },
   robots: {
     index: true,

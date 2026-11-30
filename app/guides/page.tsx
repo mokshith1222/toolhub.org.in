@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Practical Travel, Mileage & Fuel Cost Guides",
   description:
-    "Explore practical, step-by-step Indian driving and calculation guides on ToolHub — calculate car running cost per km, 100 km petrol expenses, and real-world mileage.",
+    "Step-by-step Indian driving and calculation guides: car running cost per km, 100 km petrol expenses, real-world mileage tracking & fuel comparisons.",
   alternates: { canonical: "https://toolhub.org.in/guides" },
   openGraph: {
     type: "website",

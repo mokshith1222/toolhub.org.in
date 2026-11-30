@@ -95,6 +95,31 @@ const faqSchema = {
   ],
 };
 
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://toolhub.org.in/",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Tools",
+      item: "https://toolhub.org.in/tools",
+    },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: "Speed Unit Converter",
+      item: "https://toolhub.org.in/tools/speed-converter",
+    },
+  ],
+};
+
 export default function SpeedConverterPage() {
   return (
     <>
@@ -105,6 +130,10 @@ export default function SpeedConverterPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-12">

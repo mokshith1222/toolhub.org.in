@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About ToolHub – Our Purpose and Mission",
+  title: "About – Our Purpose and Mission",
   description:
     "Learn about ToolHub, an independent collection of free online tools and calculators built by Mokshith Naik for everyday use.",
   alternates: { canonical: "https://toolhub.org.in/about" },

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     absolute: "100 km Petrol Cost in India: Formula, Mileage & Examples",
   },
   description:
-    "Calculate petrol litres and cost in ₹ for a 100 km trip in India. Includes step-by-step formulas and examples for bikes, scooters, hatchbacks, sedans, and SUVs.",
+    "Calculate petrol litres and cost in ₹ for a 100 km trip in India. Includes 2-step formula, mileage table, and examples for bikes, cars & SUVs.",
   alternates: { canonical: "https://toolhub.org.in/guides/petrol-cost-for-100-km" },
   openGraph: {
     type: "article",
@@ -37,6 +37,7 @@ const articleSchema = {
     "@id": "https://toolhub.org.in/guides/petrol-cost-for-100-km",
   },
   inLanguage: "en-IN",
+  image: ["https://toolhub.org.in/logo.png"],
   author: {
     "@type": "Person",
     name: "Mokshith Naik",
