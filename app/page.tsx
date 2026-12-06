@@ -1,116 +1,74 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HomeToolExplorer from "@/components/HomeToolExplorer";
+import JsonLd from "@/components/JsonLd";
+import { CGPA_SCHEMES } from "@/lib/calculators";
+import {
+  EXTERNAL_TOOLS,
+  GUIDES,
+  HOSTED_TOOLS,
+  LOGO_URL,
+  SITE_URL,
+} from "@/lib/catalog";
+import { CGPA_UNIVERSITY_PAGES } from "@/lib/cgpaPages";
+import { FUEL_ROUTE_PAGES } from "@/lib/fuelRoutes";
+import { REGIONAL_LAND_PAGES } from "@/lib/landPairs";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "ToolHub – Free Online Calculators & Converters",
-  },
+export const metadata: Metadata = createPageMetadata({
+  title: "ToolHub India – Free Land, Fuel, CGPA & EMI Tools",
+  absoluteTitle: true,
   description:
-    "Free online tools for India: Fuel Cost Calculator, Land Area Converter (Guntha/Cent/Bigha), Speed Converter & Travel Calculators. No signup.",
-  alternates: { canonical: "https://toolhub.org.in" },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    siteName: "ToolHub",
-    url: "https://toolhub.org.in",
-    title: "ToolHub – Free Online Calculators & Converters",
-    description:
-      "Instant browser utilities — Indian Fuel Cost Calculator, Speed Converter, Speed-Distance-Time Calculator, and practical guides. Free with no signup.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "ToolHub – Free Online Calculators & Converters",
-    description:
-      "Instant browser utilities — Indian Fuel Cost Calculator, Speed Converter, Speed-Distance-Time Calculator, and practical guides. Free with no signup.",
-  },
-};
+    "Free Indian calculators: Land Area (Bigha/Guntha/Cent), Fuel Cost, SIP, Loan EMI, GST, CGPA to Percentage & Exam Age tools in your browser. Zero signup.",
+  path: "/",
+});
 
-const workingTools = [
-  {
-    name: "Speed Unit Converter",
-    description:
-      "Convert speed values between km/h, mph, m/s, knots, ft/s, and Mach in real time with formula breakdowns and reference tables.",
-    href: "/tools/speed-converter",
-    icon: "🔁",
-    badge: "Available Now",
-    badgeColor: "bg-green-950 text-green-300 border-green-800/60",
-    external: false,
-  },
-  {
-    name: "Speed, Distance & Time Calculator",
-    description:
-      "Solve for average speed, travel distance, or trip duration with flexible unit inputs and step-by-step mathematical explanations.",
-    href: "/tools/speed-distance-time",
-    icon: "⏱️",
-    badge: "Available Now",
-    badgeColor: "bg-green-950 text-green-300 border-green-800/60",
-    external: false,
-  },
-  {
-    name: "Fuel Cost & Mileage Calculator",
-    description:
-      "Calculate trip fuel expenses, total litres/kg/units needed, and cost per kilometre across Petrol, Diesel, CNG, and EVs with passenger bill splitting.",
-    href: "/tools/fuel-cost-calculator",
-    icon: "⛽",
-    badge: "New Tool",
-    badgeColor: "bg-blue-950 text-blue-300 border-blue-800/60",
-    external: false,
-  },
-  {
-    name: "Indian Land Area Converter",
-    description:
-      "Convert Indian property and agricultural units including Square Feet, Gaj, Guntha, Cent, Acre, Hectare, Ground, Ankanam, and Bigha.",
-    href: "/tools/land-area-converter",
-    icon: "📐",
-    badge: "New Tool",
-    badgeColor: "bg-blue-950 text-blue-300 border-blue-800/60",
-    external: false,
-  },
-  {
-    name: "GPS Speedometer",
-    description:
-      "Measure real-time traveling speed in km/h or mph directly using device GPS and location services in your mobile browser. Displays live speed and signal metrics.",
-    href: "https://speedometer.toolhub.org.in/",
-    icon: "🚀",
-    badge: "Independent Tool",
-    badgeColor: "bg-blue-950 text-blue-300 border-blue-800/60",
-    external: true,
-  },
-];
+const POPULAR_LAND_SLUGS = [
+  "bigha-to-sq-ft-uttar-pradesh",
+  "guntha-to-sq-ft-maharashtra",
+  "cent-to-sq-ft-kerala-tamil-nadu",
+  "bigha-to-sq-ft-west-bengal",
+  "vigha-to-sq-ft-gujarat",
+  "ground-to-sq-ft-tamil-nadu",
+  "ankanam-to-sq-ft-andhra-pradesh",
+  "gaj-to-sq-ft-delhi-ncr-north-india",
+] as const;
 
-const upcomingTools = [
-  {
-    name: "Internet Speed Test",
-    description: "Measure browser network throughput and ping without third-party plugins.",
-    icon: "📡",
-  },
-];
+const popularLandPages = POPULAR_LAND_SLUGS.map((slug) =>
+  REGIONAL_LAND_PAGES.find((spec) => spec.slug === slug)
+).filter((spec): spec is (typeof REGIONAL_LAND_PAGES)[number] =>
+  Boolean(spec)
+);
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://toolhub.org.in/#website",
-      url: "https://toolhub.org.in/",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
       name: "ToolHub",
-      description: "Free browser-based online tools and utilities for everyday calculations",
-      publisher: { "@id": "https://toolhub.org.in/#organization" },
+      description:
+        "Free browser-based calculators, unit converters, and practical guides for India and everyday use.",
+      publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-IN",
     },
     {
       "@type": "Organization",
-      "@id": "https://toolhub.org.in/#organization",
+      "@id": `${SITE_URL}/#organization`,
       name: "ToolHub",
-      url: "https://toolhub.org.in/",
+      url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: "https://toolhub.org.in/logo.png",
+        url: LOGO_URL,
+        width: 512,
+        height: 512,
       },
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "mokshithnaik67@gmail.com",
+        url: `${SITE_URL}/contact`,
       },
     },
   ],
@@ -119,184 +77,221 @@ const jsonLd = {
 export default function HomePage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gray-950 via-blue-950/30 to-gray-950 py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-blue-900/40 border border-blue-700/50 text-blue-300 text-xs font-semibold px-3 py-1 rounded-full mb-6">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-            100% Free • No Registration Required
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold text-white mb-5 leading-tight">
-            Fast, Free Online Tools for{" "}
-            <span className="text-blue-400">Everyday Tasks</span>
-          </h1>
-          <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
-            ToolHub provides browser-based calculators and conversion utilities designed for simplicity and speed.
-            Zero software installation, zero account requirements, and client-side execution.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/tools/speed-converter"
-              className="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors text-base shadow-lg"
-            >
-              Try Speed Converter →
-            </Link>
-            <Link
-              href="/tools"
-              className="bg-gray-800 hover:bg-gray-700 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors text-base border border-gray-700"
-            >
-              Browse All Utilities
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Platform Metrics */}
-      <section className="bg-gray-900 border-y border-gray-800 py-8 px-4">
-        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          {[
-            { label: "Active Utilities", value: "5" },
-            { label: "App Download", value: "Zero" },
-            { label: "Account Required", value: "None" },
-            { label: "Cost", value: "100% Free" },
-          ].map((s) => (
-            <div key={s.label}>
-              <div className="text-3xl font-black text-blue-400 mb-1">{s.value}</div>
-              <div className="text-gray-400 text-sm">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Working Tools Section */}
-      <section className="py-16 px-4" id="tools">
+      {/* Above-the-Fold Compact Header + Live Tool Directory */}
+      <section className="pt-6 sm:pt-8 pb-12 px-4" id="tools">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-white mb-3">Featured Online Tools</h2>
-            <p className="text-gray-400 max-w-xl mx-auto">
-              Ready-to-use tools designed to work instantly in your browser with zero latency.
+          <header className="mb-6">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Indian Online Calculators &amp;{" "}
+              <span className="text-blue-400">Unit Converters</span>
+            </h1>
+            <p className="text-gray-300 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+              Free, client-side Indian calculators &amp; converters — zero
+              login, instant results.
             </p>
+          </header>
+
+          <HomeToolExplorer
+            hostedTools={HOSTED_TOOLS}
+            externalTools={EXTERNAL_TOOLS}
+          />
+        </div>
+      </section>
+
+      {/* Popular Indian Regional Land Converters */}
+      <section className="pb-12 px-4" aria-labelledby="regional-land-heading">
+        <div className="max-w-6xl mx-auto bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h2
+                id="regional-land-heading"
+                className="text-xl sm:text-2xl font-bold text-white"
+              >
+                Popular Indian Regional Land Converters
+              </h2>
+              <p className="text-sm text-gray-400">
+                State-specific conversion charts and revenue caveats for plots
+                and agricultural holdings across India.
+              </p>
+            </div>
+            <Link
+              href="/tools/land-area-converter"
+              className="text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              All Land Units →
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {workingTools.map((tool) => (
-              <div
-                key={tool.name}
-                className="bg-gray-900 border border-gray-800 rounded-2xl p-6 flex flex-col gap-4 hover:border-blue-600/50 transition-colors shadow-sm"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {popularLandPages.map((spec) => (
+              <Link
+                key={spec.slug}
+                href={`/tools/land-area-converter/${spec.slug}`}
+                className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-colors group flex flex-col gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
-                <div className="flex items-start justify-between">
-                  <span className="text-4xl">{tool.icon}</span>
-                  <span
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${tool.badgeColor}`}
-                  >
-                    {tool.badge}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-white font-bold text-lg mb-2">
-                    {tool.name}
-                  </h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">
-                    {tool.description}
-                  </p>
-                </div>
-                {tool.external ? (
-                  <a
-                    href={tool.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-auto inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors w-fit"
-                  >
-                    Open Speedometer →
-                  </a>
-                ) : (
-                  <Link
-                    href={tool.href}
-                    className="mt-auto inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors w-fit"
-                  >
-                    Open Tool →
-                  </Link>
-                )}
-              </div>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
+                  {spec.badge}
+                </span>
+                <h3 className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors leading-snug">
+                  {spec.title}
+                </h3>
+                <span className="text-xs text-gray-400 mt-auto pt-1">
+                  {spec.regionLabel} →
+                </span>
+              </Link>
             ))}
           </div>
+        </div>
+      </section>
 
-          {/* Planned additions overview */}
-          <div className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6">
-            <div className="text-xs font-semibold uppercase text-yellow-400 mb-2 tracking-wider">
-              Roadmap & Planned Utilities
+      {/* High-Demand Student & Highway Quick-Access Panel */}
+      <section className="pb-12 px-4" aria-labelledby="student-highway-heading">
+        <div className="max-w-6xl mx-auto bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <h2
+                id="student-highway-heading"
+                className="text-xl sm:text-2xl font-bold text-white"
+              >
+                Student CGPA &amp; Highway Route Quick-Access
+              </h2>
+              <p className="text-sm text-gray-400">
+                1-click access to India&apos;s top university CGPA formulas and
+                popular intercity fuel cost calculators.
+              </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {upcomingTools.map((u) => (
-                <div key={u.name} className="flex items-start gap-3">
-                  <span className="text-2xl">{u.icon}</span>
-                  <div>
-                    <h4 className="text-sm font-semibold text-white">{u.name}</h4>
-                    <p className="text-xs text-gray-400">{u.description}</p>
-                  </div>
-                </div>
-              ))}
+            <Link
+              href="/tools"
+              className="text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              Full Tools Directory →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* University CGPA Converters (6) */}
+            <div className="bg-gray-950/70 border border-gray-800 rounded-xl p-5">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-indigo-300">
+                  🎓 University CGPA Converters (6)
+                </h3>
+                <Link
+                  href="/tools/cgpa-to-percentage"
+                  className="text-xs font-semibold text-blue-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                >
+                  All Scales →
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {CGPA_UNIVERSITY_PAGES.map((uni) => (
+                  <Link
+                    key={uni.slug}
+                    href={`/tools/cgpa-to-percentage/${uni.slug}`}
+                    className="p-3 rounded-lg bg-gray-900 border border-gray-800 hover:border-blue-500/50 transition-colors group flex flex-col gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  >
+                    <span className="text-xs sm:text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                      {uni.shortName}
+                    </span>
+                    <span className="text-[11px] font-mono text-gray-400">
+                      {CGPA_SCHEMES[uni.schemeId].formulaLabel}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Popular Indian Highway Routes (6) */}
+            <div className="bg-gray-950/70 border border-gray-800 rounded-xl p-5">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-blue-300">
+                  ⛽ Indian Highway Fuel Calculators (6)
+                </h3>
+                <Link
+                  href="/tools/fuel-cost-calculator"
+                  className="text-xs font-semibold text-blue-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                >
+                  Custom Route →
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {FUEL_ROUTE_PAGES.map((route) => (
+                  <Link
+                    key={route.slug}
+                    href={`/tools/fuel-cost-calculator/${route.slug}`}
+                    className="p-3 rounded-lg bg-gray-900 border border-gray-800 hover:border-blue-500/50 transition-colors group flex flex-col gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  >
+                    <span className="text-xs sm:text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                      {route.fromCity} → {route.toCity}
+                    </span>
+                    <span className="text-[11px] font-mono text-gray-400">
+                      {route.distanceKm} km · {route.estimatedDriveHours}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
-          {/* Practical Guides */}
-          <div className="mt-10 bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-white">Practical Travel &amp; Fuel Guides</h2>
-                <p className="text-sm text-gray-400">
-                  Step-by-step formulas, mileage calculation methods, and Indian driving comparisons.
-                </p>
-              </div>
-              <Link
-                href="/guides"
-                className="text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors whitespace-nowrap"
+        </div>
+      </section>
+
+      {/* Practical Guides */}
+      <section className="pb-14 px-4" aria-labelledby="practical-guides-heading">
+        <div className="max-w-6xl mx-auto bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <h2
+                id="practical-guides-heading"
+                className="text-xl sm:text-2xl font-bold text-white"
               >
-                Browse All Guides →
-              </Link>
+                Practical Fuel, Property &amp; Education Guides
+              </h2>
+              <p className="text-sm text-gray-400">
+                Step-by-step formulas, Indian land unit references, CGPA rules,
+                and real-world driving cost comparisons.
+              </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Link
+              href="/guides"
+              className="text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              Browse All Guides →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {GUIDES.map((guide) => (
               <Link
-                href="/guides/car-running-cost-per-km-india"
-                className="p-5 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
+                key={guide.slug}
+                href={guide.href}
+                className="p-5 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
-                <div className="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1">
-                  New Guide
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span
+                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${guide.badgeColor}`}
+                  >
+                    {guide.badge}
+                  </span>
+                  <span className="text-xs text-gray-400">
+                    {guide.readTime}
+                  </span>
                 </div>
-                <h3 className="text-white font-bold text-base group-hover:text-blue-400 transition-colors mb-1.5">
-                  Car Running Cost Per KM in India: Formula, Mileage &amp; Fuel Comparison
+                <h3 className="text-white font-bold text-base group-hover:text-blue-400 transition-colors mb-1.5 leading-snug">
+                  {guide.title}
                 </h3>
-                <p className="text-xs text-gray-400 leading-relaxed">
-                  Calculate fuel running costs, measure real-world mileage with the tank-to-tank method, and compare Petrol, Diesel, CNG, and EV expenses.
+                <p className="text-xs text-gray-400 leading-relaxed mt-auto">
+                  {guide.description}
                 </p>
               </Link>
-              <Link
-                href="/guides/petrol-cost-for-100-km"
-                className="p-5 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
-              >
-                <div className="text-xs font-semibold text-green-400 uppercase tracking-wider mb-1">
-                  Travel Math
-                </div>
-                <h3 className="text-white font-bold text-base group-hover:text-blue-400 transition-colors mb-1.5">
-                  How Much Petrol Will a 100 km Trip Cost? Formula &amp; Examples
-                </h3>
-                <p className="text-xs text-gray-400 leading-relaxed">
-                  Quick calculations for 100 km trips across motorcycles, scooters, hatchbacks, sedans, and SUVs.
-                </p>
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Core Principles */}
-      <section className="py-16 px-4 bg-gray-900/50 border-t border-gray-800">
+      <section className="py-14 px-4 bg-gray-900/50 border-t border-gray-800">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-white text-center mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-8">
             Why Use ToolHub?
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -309,7 +304,7 @@ export default function HomePage() {
               {
                 icon: "🔒",
                 title: "Privacy Focused",
-                desc: "We do not require user accounts or store calculation inputs. Your conversion parameters remain on your device.",
+                desc: "No user accounts or server uploads of calculation inputs. Your numbers and conversions remain on your device.",
               },
               {
                 icon: "⚡",
@@ -321,9 +316,13 @@ export default function HomePage() {
                 key={f.title}
                 className="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center"
               >
-                <div className="text-4xl mb-3">{f.icon}</div>
+                <div className="text-4xl mb-3" aria-hidden="true">
+                  {f.icon}
+                </div>
                 <h3 className="text-white font-semibold mb-2">{f.title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{f.desc}</p>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  {f.desc}
+                </p>
               </div>
             ))}
           </div>

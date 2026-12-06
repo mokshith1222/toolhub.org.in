@@ -1,88 +1,58 @@
 import { MetadataRoute } from "next";
+import { GUIDES, HOSTED_TOOLS, SITE_URL, STATIC_ROUTES } from "@/lib/catalog";
+import { CGPA_UNIVERSITY_PAGES } from "@/lib/cgpaPages";
+import { FUEL_ROUTE_PAGES } from "@/lib/fuelRoutes";
+import { REGIONAL_LAND_PAGES } from "@/lib/landPairs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://toolhub.org.in";
-  // Fixed, reliable modification date representing this release
-  const lastReleaseDate = new Date("2026-11-30T00:00:00.000Z");
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
+    url: route.path === "/" ? SITE_URL : `${SITE_URL}${route.path}`,
+    lastModified: new Date(route.lastModified),
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
+  }));
+
+  const toolEntries: MetadataRoute.Sitemap = HOSTED_TOOLS.map((tool) => ({
+    url: `${SITE_URL}${tool.href}`,
+    lastModified: new Date(tool.lastModified),
+    changeFrequency: "weekly",
+    priority: 0.9,
+  }));
+
+  const regionalLandEntries: MetadataRoute.Sitemap = REGIONAL_LAND_PAGES.map((spec) => ({
+    url: `${SITE_URL}/tools/land-area-converter/${spec.slug}`,
+    lastModified: new Date("2026-12-06T00:00:00.000Z"),
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
+  const cgpaUniversityEntries: MetadataRoute.Sitemap = CGPA_UNIVERSITY_PAGES.map((spec) => ({
+    url: `${SITE_URL}/tools/cgpa-to-percentage/${spec.slug}`,
+    lastModified: new Date("2026-12-06T00:00:00.000Z"),
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
+  const fuelRouteEntries: MetadataRoute.Sitemap = FUEL_ROUTE_PAGES.map((route) => ({
+    url: `${SITE_URL}/tools/fuel-cost-calculator/${route.slug}`,
+    lastModified: new Date("2026-12-06T00:00:00.000Z"),
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
+  const guideEntries: MetadataRoute.Sitemap = GUIDES.map((guide) => ({
+    url: `${SITE_URL}${guide.href}`,
+    lastModified: new Date(guide.lastModified),
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
 
   return [
-    {
-      url: baseUrl,
-      lastModified: lastReleaseDate,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/tools`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/tools/speed-converter`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/tools/speed-distance-time`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/tools/fuel-cost-calculator`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/tools/land-area-converter`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/guides`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/guides/car-running-cost-per-km-india`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/guides/petrol-cost-for-100-km`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/privacy-policy`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/terms-of-service`,
-      lastModified: lastReleaseDate,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
+    ...staticEntries,
+    ...toolEntries,
+    ...regionalLandEntries,
+    ...cgpaUniversityEntries,
+    ...fuelRouteEntries,
+    ...guideEntries,
   ];
 }

@@ -1,24 +1,41 @@
 "use client";
 
-import { useState } from "react";
-
-type FuelType = "petrol" | "diesel" | "cng" | "ev";
+import { useEffect, useRef, useState } from "react";
+import { parseNumericInput, isSafeValue } from "@/lib/validation";
+import {
+  formatInr2,
+  formatInrRounded,
+  formatAdaptiveIn,
+  copyTextSafe,
+  buildWhatsAppShareUrl,
+} from "@/lib/format";
+import { calculateFuelTrip, type FuelType } from "@/lib/calculators";
+import { trackToolAction } from "@/lib/analytics";
+import RecentToolRecorder from "@/components/RecentToolRecorder";
 
 interface FuelConfig {
   label: string;
-  unit: string;
+  emoji: string;
+  unitSingular: string;
+  unitPlural: string;
   priceUnit: string;
+  priceDenominator: string;
   efficiencyUnit: string;
   defaultPrice: string;
   defaultEfficiency: string;
   consumptionLabel: string;
 }
 
+const FUEL_TYPES: FuelType[] = ["petrol", "diesel", "cng", "ev"];
+
 const FUEL_CONFIGS: Record<FuelType, FuelConfig> = {
   petrol: {
     label: "Petrol",
-    unit: "litres",
+    emoji: "⛽",
+    unitSingular: "litre",
+    unitPlural: "litres",
     priceUnit: "₹ / litre",
+    priceDenominator: "litre",
     efficiencyUnit: "km / litre",
     defaultPrice: "102",
     defaultEfficiency: "16",
@@ -26,8 +43,11 @@ const FUEL_CONFIGS: Record<FuelType, FuelConfig> = {
   },
   diesel: {
     label: "Diesel",
-    unit: "litres",
+    emoji: "🛢️",
+    unitSingular: "litre",
+    unitPlural: "litres",
     priceUnit: "₹ / litre",
+    priceDenominator: "litre",
     efficiencyUnit: "km / litre",
     defaultPrice: "88",
     defaultEfficiency: "20",
@@ -35,8 +55,11 @@ const FUEL_CONFIGS: Record<FuelType, FuelConfig> = {
   },
   cng: {
     label: "CNG",
-    unit: "kg",
+    emoji: "💨",
+    unitSingular: "kg",
+    unitPlural: "kg",
     priceUnit: "₹ / kg",
+    priceDenominator: "kg",
     efficiencyUnit: "km / kg",
     defaultPrice: "82",
     defaultEfficiency: "24",
@@ -44,8 +67,11 @@ const FUEL_CONFIGS: Record<FuelType, FuelConfig> = {
   },
   ev: {
     label: "Electric (EV)",
-    unit: "kWh (units)",
+    emoji: "⚡",
+    unitSingular: "kWh (unit)",
+    unitPlural: "kWh (units)",
     priceUnit: "₹ / kWh",
+    priceDenominator: "kWh",
     efficiencyUnit: "km / kWh",
     defaultPrice: "9",
     defaultEfficiency: "7",
@@ -53,241 +79,397 @@ const FUEL_CONFIGS: Record<FuelType, FuelConfig> = {
   },
 };
 
-const MAX_SUPPORTED_VALUE = 1e15;
+type FuelInputsByType = Record<FuelType, { efficiency: string; price: string }>;
 
-const isSafeValue = (v: number): boolean => {
-  return typeof v === "number" && Number.isFinite(v) && !isNaN(v) && v >= 0 && v <= MAX_SUPPORTED_VALUE;
-};
+const createDefaultFuelInputs = (): FuelInputsByType => ({
+  petrol: {
+    efficiency: FUEL_CONFIGS.petrol.defaultEfficiency,
+    price: FUEL_CONFIGS.petrol.defaultPrice,
+  },
+  diesel: {
+    efficiency: FUEL_CONFIGS.diesel.defaultEfficiency,
+    price: FUEL_CONFIGS.diesel.defaultPrice,
+  },
+  cng: {
+    efficiency: FUEL_CONFIGS.cng.defaultEfficiency,
+    price: FUEL_CONFIGS.cng.defaultPrice,
+  },
+  ev: {
+    efficiency: FUEL_CONFIGS.ev.defaultEfficiency,
+    price: FUEL_CONFIGS.ev.defaultPrice,
+  },
+});
 
-export default function FuelCostCalculator() {
+const VEHICLE_PRESETS: { label: string; fuelType: FuelType; efficiency: string }[] = [
+  { label: "Bike 50 km/L", fuelType: "petrol", efficiency: "50" },
+  { label: "Car 16 km/L", fuelType: "petrol", efficiency: "16" },
+  { label: "Diesel 20 km/L", fuelType: "diesel", efficiency: "20" },
+  { label: "CNG 24 km/kg", fuelType: "cng", efficiency: "24" },
+  { label: "EV 7 km/kWh", fuelType: "ev", efficiency: "7" },
+];
+
+const HIGHWAY_ROUTE_PRESETS: { label: string; distance: string; numKm: number }[] = [
+  { label: "Bangalore–Mysore 145 km", distance: "145", numKm: 145 },
+  { label: "Mumbai–Pune 150 km", distance: "150", numKm: 150 },
+  { label: "Delhi–Agra 230 km", distance: "230", numKm: 230 },
+  { label: "Chennai–Pondicherry 155 km", distance: "155", numKm: 155 },
+  { label: "Hyderabad–Tirupati 560 km", distance: "560", numKm: 560 },
+];
+
+export interface FuelCostCalculatorProps {
+  initialDistance?: string;
+}
+
+export default function FuelCostCalculator({
+  initialDistance = "100",
+}: FuelCostCalculatorProps) {
+  const [prevInitialDistance, setPrevInitialDistance] =
+    useState<string>(initialDistance);
   const [fuelType, setFuelType] = useState<FuelType>("petrol");
-  const [distance, setDistance] = useState<string>("100");
+  const [fuelInputs, setFuelInputs] = useState<FuelInputsByType>(createDefaultFuelInputs);
+  const [distance, setDistance] = useState<string>(initialDistance);
   const [isRoundTrip, setIsRoundTrip] = useState<boolean>(false);
-  const [efficiency, setEfficiency] = useState<string>(FUEL_CONFIGS.petrol.defaultEfficiency);
-  const [price, setPrice] = useState<string>(FUEL_CONFIGS.petrol.defaultPrice);
   const [passengers, setPassengers] = useState<string>("1");
   const [copied, setCopied] = useState<boolean>(false);
+  const [copyError, setCopyError] = useState<string>("");
+
+  if (prevInitialDistance !== initialDistance) {
+    setPrevInitialDistance(initialDistance);
+    setDistance(initialDistance);
+  }
 
   // Commute projection state (independent of main trip round-trip)
   const [commuteDays, setCommuteDays] = useState<string>("22");
   const [commuteIncludeReturn, setCommuteIncludeReturn] = useState<boolean>(true);
 
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const radioRefs = useRef<Partial<Record<FuelType, HTMLButtonElement | null>>>({});
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearCopyTimer = () => {
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  };
+
   const activeConfig = FUEL_CONFIGS[fuelType];
+  const efficiency = fuelInputs[fuelType].efficiency;
+  const price = fuelInputs[fuelType].price;
+
+  const updateCurrentFuelField = (field: "efficiency" | "price", value: string) => {
+    setFuelInputs((prev) => ({
+      ...prev,
+      [fuelType]: {
+        ...prev[fuelType],
+        [field]: value,
+      },
+    }));
+  };
 
   const handleFuelTypeChange = (type: FuelType) => {
     setFuelType(type);
-    setEfficiency(FUEL_CONFIGS[type].defaultEfficiency);
-    setPrice(FUEL_CONFIGS[type].defaultPrice);
+  };
+
+  const handleFuelRadioKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    let nextIndex = -1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIndex = (currentIndex + 1) % FUEL_TYPES.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIndex = (currentIndex - 1 + FUEL_TYPES.length) % FUEL_TYPES.length;
+    }
+    if (nextIndex !== -1) {
+      e.preventDefault();
+      const nextType = FUEL_TYPES[nextIndex];
+      if (nextType) {
+        setFuelType(nextType);
+        radioRefs.current[nextType]?.focus();
+      }
+    }
+  };
+
+  const handlePresetClick = (preset: {
+    label: string;
+    fuelType: FuelType;
+    efficiency: string;
+  }) => {
+    setFuelType(preset.fuelType);
+    setFuelInputs((prev) => ({
+      ...prev,
+      [preset.fuelType]: {
+        efficiency: preset.efficiency,
+        price:
+          prev[preset.fuelType].price.trim() === ""
+            ? FUEL_CONFIGS[preset.fuelType].defaultPrice
+            : prev[preset.fuelType].price,
+      },
+    }));
+    trackToolAction("apply_preset", "fuel-cost-calculator", preset.label);
   };
 
   const handleReset = () => {
+    clearCopyTimer();
     setFuelType("petrol");
-    setDistance("100");
+    setFuelInputs(createDefaultFuelInputs());
+    setDistance(initialDistance);
     setIsRoundTrip(false);
-    setEfficiency(FUEL_CONFIGS.petrol.defaultEfficiency);
-    setPrice(FUEL_CONFIGS.petrol.defaultPrice);
     setPassengers("1");
     setCommuteDays("22");
     setCommuteIncludeReturn(true);
     setCopied(false);
+    setCopyError("");
+    trackToolAction("tool_reset", "fuel-cost-calculator");
   };
 
-  // Helper validation functions validating complete input strings
-  const validateDecimal = (val: string, label: string, allowZero = false) => {
-    const trimmed = val.trim();
-    if (trimmed === "") {
-      return { isValid: false, num: 0, error: `Please enter ${label.toLowerCase()}.` };
-    }
+  // Validate inputs using shared validation helpers
+  const distCheck = parseNumericInput(distance, {
+    label: "Distance",
+    required: true,
+    allowZero: true,
+  });
+  const effCheck = parseNumericInput(efficiency, {
+    label: "Mileage / Efficiency",
+    required: true,
+    allowZero: false,
+  });
+  const priceCheck = parseNumericInput(price, {
+    label: "Fuel price",
+    required: true,
+    allowZero: true,
+  });
+  const passCheck = parseNumericInput(passengers, {
+    label: "Passengers",
+    required: true,
+    integerOnly: true,
+    min: 1,
+    max: 100,
+  });
+  const commuteDaysCheck = parseNumericInput(commuteDays, {
+    label: "Working days",
+    required: true,
+    integerOnly: true,
+    min: 1,
+    max: 31,
+  });
 
-    if (/^[+-]?infinity$/i.test(trimmed) || /^nan$/i.test(trimmed)) {
-      return { isValid: false, num: 0, error: `Please enter a valid numeric ${label.toLowerCase()}.` };
-    }
+  // Decouple passengers from core trip calculations
+  const isCoreValid = distCheck.valid && effCheck.valid && priceCheck.valid;
 
-    if (trimmed.startsWith("-")) {
-      return { isValid: false, num: 0, error: `${label} cannot be negative.` };
-    }
+  const trip = isCoreValid
+    ? calculateFuelTrip({
+        distance: distCheck.num,
+        isRoundTrip,
+        efficiency: effCheck.num,
+        price: priceCheck.num,
+        passengers: passCheck.num,
+        passengersValid: passCheck.valid,
+        commuteDays: commuteDaysCheck.num,
+        commuteDaysValid: commuteDaysCheck.valid,
+        commuteIncludeReturn,
+      })
+    : null;
 
-    const isValidFormat = /^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(trimmed);
-    if (!isValidFormat) {
-      return { isValid: false, num: 0, error: `Please enter a valid numeric ${label.toLowerCase()}.` };
-    }
+  const isTripValid = Boolean(trip && trip.valid);
+  const isCommuteValid = Boolean(trip && trip.valid && trip.commuteValid);
 
-    const num = Number(trimmed);
-    if (isNaN(num)) {
-      return { isValid: false, num: 0, error: `Please enter a valid numeric ${label.toLowerCase()}.` };
-    }
-    if (num < 0) {
-      return { isValid: false, num: 0, error: `${label} cannot be negative.` };
-    }
-    if (!allowZero && num === 0) {
-      return { isValid: false, num: 0, error: `${label} must be greater than zero.` };
-    }
-    if (!isSafeValue(num)) {
-      return { isValid: false, num: 0, error: `${label} exceeds supported calculation range.` };
-    }
-    return { isValid: true, num, error: "" };
+  const dailyPreviewDist = distCheck.valid
+    ? commuteIncludeReturn
+      ? distCheck.num * 2
+      : distCheck.num
+    : 0;
+  const isDailyPreviewSafe = distCheck.valid && isSafeValue(dailyPreviewDist);
+
+  const monthlyCommuteDist =
+    isCommuteValid && trip && commuteDaysCheck.valid
+      ? trip.dailyCommuteDist * commuteDaysCheck.num
+      : 0;
+  const yearlyCommuteDist =
+    isCommuteValid && trip && commuteDaysCheck.valid
+      ? trip.dailyCommuteDist * commuteDaysCheck.num * 12
+      : 0;
+
+  const formatFuelQuantity = (val: number): string => {
+    const unitLabel = Math.abs(val - 1) < 1e-6 ? activeConfig.unitSingular : activeConfig.unitPlural;
+    return `${formatAdaptiveIn(val)} ${unitLabel}`;
   };
 
-  const validatePassengers = (val: string) => {
-    const trimmed = val.trim();
-    if (trimmed === "") {
-      return { isValid: false, num: 1, error: "Please enter passenger count (at least 1)." };
+  const passengerSuffix = passCheck.valid && passCheck.num === 1 ? "person" : "people";
+  const commuteDaysSuffix = commuteDaysCheck.valid && commuteDaysCheck.num === 1 ? "day/month" : "days/month";
+
+  const tripSummaryText = (() => {
+    if (!trip || !trip.valid) return "";
+
+    const tripTypeLabel = isRoundTrip ? "Round Trip (2-Way)" : "One-Way Trip";
+    const priceFormatted = formatAdaptiveIn(priceCheck.num);
+    const effFormatted = formatAdaptiveIn(effCheck.num);
+    const distFormatted = formatAdaptiveIn(distCheck.num);
+
+    const lines = [
+      `Trip Fuel Summary (${activeConfig.label}):`,
+      `• Entered Distance: ${distFormatted} km (${tripTypeLabel})`,
+      `• Effective Total Distance: ${formatAdaptiveIn(trip.effectiveDistance)} km`,
+      `• Mileage: ${effFormatted} ${activeConfig.efficiencyUnit}`,
+      `• Price: ₹${priceFormatted} / ${activeConfig.priceDenominator}`,
+      `• Total Fuel: ${formatFuelQuantity(trip.totalFuel)}`,
+      `• Total Cost: ₹${formatInr2(trip.totalCost)}`,
+      `• Running Cost / km: ₹${formatInr2(trip.costPerKm)} / km`,
+    ];
+
+    if (trip.perPersonCost !== null && passCheck.valid && passCheck.num > 1) {
+      lines.push(`• Per Person (${passCheck.num} people): ₹${formatInr2(trip.perPersonCost)}`);
     }
-    const isValidFormat = /^\d+$/.test(trimmed);
-    if (!isValidFormat) {
-      return { isValid: false, num: 1, error: "Passengers must be a whole number (1 or more)." };
+
+    if (trip.commuteValid && commuteDaysCheck.valid) {
+      lines.push("");
+      lines.push("Commute Expense Projection:");
+      lines.push(
+        `• Daily Commute (${commuteIncludeReturn ? "Round-Trip 2x" : "One-Way"}): ${formatAdaptiveIn(trip.dailyCommuteDist)} km = ₹${formatInr2(trip.dailyCommuteCost)}`
+      );
+      lines.push(
+        `• Monthly (${commuteDaysCheck.num} ${commuteDaysCheck.num === 1 ? "day" : "days"}): ₹${formatInr2(trip.monthlyCommuteCost)}`
+      );
+      lines.push(
+        `• Yearly (12 months): ₹${formatInr2(trip.yearlyCommuteCost)} (approx. ₹${formatInrRounded(trip.yearlyCommuteCost)})`
+      );
     }
-    const num = Number(trimmed);
-    if (num < 1) {
-      return { isValid: false, num: 1, error: "Number of passengers must be at least 1." };
-    }
-    if (num > 100) {
-      return { isValid: false, num: 1, error: "Passenger split limit is 100." };
-    }
-    return { isValid: true, num, error: "" };
-  };
 
-  const validateCommuteDays = (val: string) => {
-    const trimmed = val.trim();
-    if (trimmed === "") {
-      return { isValid: false, num: 22, error: "Please enter working days (1 to 31)." };
-    }
-    const isValidFormat = /^\d+$/.test(trimmed);
-    if (!isValidFormat) {
-      return { isValid: false, num: 22, error: "Days must be a whole number between 1 and 31." };
-    }
-    const num = Number(trimmed);
-    if (num < 1 || num > 31) {
-      return { isValid: false, num: 22, error: "Days must be between 1 and 31." };
-    }
-    return { isValid: true, num, error: "" };
-  };
-
-  const distCheck = validateDecimal(distance, "Distance", true);
-  const effCheck = validateDecimal(efficiency, "Mileage / Efficiency", false);
-  const priceCheck = validateDecimal(price, "Fuel price", true);
-  const passCheck = validatePassengers(passengers);
-  const commuteDaysCheck = validateCommuteDays(commuteDays);
-
-  const isTripValid = distCheck.isValid && effCheck.isValid && priceCheck.isValid && passCheck.isValid;
-
-  // Single Trip Calculations
-  let effectiveDistance = 0;
-  let totalFuel = 0;
-  let totalCost = 0;
-  let costPerKm = 0;
-  let costPerPassenger = 0;
-
-  if (isTripValid) {
-    const enteredDist = distCheck.num;
-    effectiveDistance = isRoundTrip ? enteredDist * 2 : enteredDist;
-    const effNum = effCheck.num;
-    const priceNum = priceCheck.num;
-    const passNum = passCheck.num;
-
-    if (effNum > 0) {
-      totalFuel = effectiveDistance / effNum;
-      totalCost = totalFuel * priceNum;
-      // Cost per km is price / mileage, or totalCost / effectiveDistance when > 0
-      costPerKm = effectiveDistance > 0 ? totalCost / effectiveDistance : (priceNum / effNum);
-      costPerPassenger = passNum > 0 ? totalCost / passNum : totalCost;
-    }
-  }
-
-  // Commute Projections Calculations
-  // Uses entered one-way distance * (commuteIncludeReturn ? 2 : 1)
-  const isCommuteValid = isTripValid && commuteDaysCheck.isValid;
-  let dailyCommuteDistance = 0;
-  let dailyCommuteCost = 0;
-  let monthlyCommuteCost = 0;
-  let yearlyCommuteCost = 0;
-
-  if (isCommuteValid) {
-    const enteredDist = distCheck.num;
-    dailyCommuteDistance = commuteIncludeReturn ? enteredDist * 2 : enteredDist;
-    const effNum = effCheck.num;
-    const priceNum = priceCheck.num;
-    const daysNum = commuteDaysCheck.num;
-
-    if (effNum > 0) {
-      const dailyFuel = dailyCommuteDistance / effNum;
-      dailyCommuteCost = dailyFuel * priceNum;
-      monthlyCommuteCost = dailyCommuteCost * daysNum;
-      yearlyCommuteCost = monthlyCommuteCost * 12;
-    }
-  }
-
-  const formatCurrency = (val: number): string => {
-    if (!isSafeValue(val)) return "—";
-    return val.toLocaleString("en-IN", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  };
-
-  const formatUnits = (val: number): string => {
-    if (!isSafeValue(val)) return "—";
-    return val.toLocaleString("en-IN", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  };
+    lines.push("Calculated via ToolHub (https://toolhub.org.in/tools/fuel-cost-calculator)");
+    return lines.join("\n");
+  })();
 
   const handleCopySummary = async () => {
-    if (!isTripValid) return;
-    const tripTypeLabel = isRoundTrip ? "Round Trip (2-Way)" : "One-Way Trip";
-    const text = `Trip Fuel Summary (${activeConfig.label}):
-• Entered Distance: ${distance} km (${tripTypeLabel})
-• Effective Total Distance: ${formatUnits(effectiveDistance)} km
-• Mileage: ${efficiency} ${activeConfig.efficiencyUnit}
-• Price: ₹${price} / ${activeConfig.unit.split(" ")[0]}
-• Total Fuel: ${formatUnits(totalFuel)} ${activeConfig.unit}
-• Total Cost: ₹${formatCurrency(totalCost)}
-• Running Cost / km: ₹${formatCurrency(costPerKm)} / km
-${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurrency(costPerPassenger)}\n` : ""}${
-      isCommuteValid
-        ? `\nCommute Expense Projection:
-• Daily Commute (${commuteIncludeReturn ? "Round-Trip 2x" : "One-Way"}): ${formatUnits(dailyCommuteDistance)} km = ₹${formatCurrency(dailyCommuteCost)}
-• Monthly (${commuteDaysCheck.num} days): ₹${formatCurrency(monthlyCommuteCost)}
-• Yearly (12 months): ₹${formatCurrency(yearlyCommuteCost)}\n`
-        : ""
-    }Calculated via ToolHub (https://toolhub.org.in/tools/fuel-cost-calculator)`;
+    if (!tripSummaryText) return;
 
-    try {
-      await navigator.clipboard.writeText(text);
+    clearCopyTimer();
+    const res = await copyTextSafe(tripSummaryText);
+    if (res.ok) {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback
+      setCopyError("");
+      trackToolAction("copy_result", "fuel-cost-calculator", fuelType);
+      copyTimerRef.current = setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2500);
+    } else {
+      setCopied(false);
+      setCopyError(res.error ?? "Unable to copy summary to clipboard.");
+      copyTimerRef.current = setTimeout(() => {
+        setCopyError("");
+        copyTimerRef.current = null;
+      }, 5000);
     }
   };
 
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
-      {/* Fuel Type Tabs */}
+      <RecentToolRecorder slug="fuel-cost-calculator" />
       <div className="mb-6">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+        <h2 className="text-xl md:text-2xl font-bold text-white mb-2">
+          Interactive Fuel &amp; Commute Cost Estimator
+        </h2>
+        <p className="text-gray-400 text-sm">
+          Calculate trip fuel expense, fuel needed, running cost per km, and monthly commute budgets.
+        </p>
+      </div>
+
+      {/* Fuel Type Selector */}
+      <div className="mb-5">
+        <span
+          id="fuel-type-label"
+          className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2"
+        >
           Select Vehicle Fuel / Energy Type
-        </label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {(["petrol", "diesel", "cng", "ev"] as FuelType[]).map((type) => (
+        </span>
+        <div
+          role="radiogroup"
+          aria-labelledby="fuel-type-label"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+        >
+          {FUEL_TYPES.map((type, idx) => {
+            const cfg = FUEL_CONFIGS[type];
+            const isSelected = fuelType === type;
+            return (
+              <button
+                key={type}
+                ref={(el) => {
+                  radioRefs.current[type] = el;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => handleFuelTypeChange(type)}
+                onKeyDown={(e) => handleFuelRadioKeyDown(e, idx)}
+                className={`py-2.5 px-3 rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                  isSelected
+                    ? "bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/30 font-semibold"
+                    : "bg-gray-800/80 text-gray-300 hover:bg-gray-700/80 hover:text-white"
+                }`}
+              >
+                <span aria-hidden="true" className="mr-1.5">
+                  {cfg.emoji}
+                </span>
+                {cfg.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Compact Vehicle Scenario Presets */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <span className="text-xs text-gray-400 font-medium">Vehicle presets:</span>
+        {VEHICLE_PRESETS.map((preset) => {
+          const isActive =
+            fuelType === preset.fuelType && efficiency.trim() === preset.efficiency;
+          return (
             <button
-              key={type}
+              key={preset.label}
               type="button"
-              onClick={() => handleFuelTypeChange(type)}
-              className={`py-2.5 px-3 rounded-xl text-sm font-medium transition-all ${
-                fuelType === type
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/30 font-semibold"
-                  : "bg-gray-800/80 text-gray-300 hover:bg-gray-700/80 hover:text-white"
+              aria-pressed={isActive}
+              onClick={() => handlePresetClick(preset)}
+              className={`text-xs px-2.5 py-1 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                isActive
+                  ? "bg-blue-600 hover:bg-blue-700 border-blue-500 text-white font-semibold"
+                  : "bg-gray-950 border-gray-800 text-gray-300 hover:border-blue-500/50 hover:text-white"
               }`}
             >
-              {type === "petrol" && "⛽ Petrol"}
-              {type === "diesel" && "🛢️ Diesel"}
-              {type === "cng" && "💨 CNG"}
-              {type === "ev" && "⚡ Electric (EV)"}
+              {preset.label}
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+
+      {/* Popular Indian Highway Route Presets */}
+      <div className="flex flex-wrap items-center gap-2 mb-6">
+        <span className="text-xs text-gray-400 font-medium">Popular Indian highway routes:</span>
+        {HIGHWAY_ROUTE_PRESETS.map((route) => {
+          const isActive = distCheck.valid && distCheck.num === route.numKm;
+          return (
+            <button
+              key={route.label}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => {
+                setDistance(route.distance);
+                trackToolAction("apply_preset", "fuel-cost-calculator", route.label);
+              }}
+              className={`text-xs px-2.5 py-1 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                isActive
+                  ? "bg-blue-600 hover:bg-blue-700 border-blue-500 text-white font-semibold"
+                  : "bg-gray-950 border-gray-800 text-gray-300 hover:border-blue-500/50 hover:text-white"
+              }`}
+            >
+              {route.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Input Fields */}
@@ -305,29 +487,44 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
               value={distance}
               onChange={(e) => setDistance(e.target.value)}
               placeholder="e.g. 100"
-              className={`w-full bg-gray-950 border text-white rounded-xl px-4 py-2.5 font-mono focus:outline-none transition-colors ${
-                distCheck.error ? "border-red-500 focus:border-red-500" : "border-gray-700 focus:border-blue-500"
+              aria-invalid={Boolean(distCheck.error)}
+              aria-describedby={distCheck.error ? "fuel-distance-error" : undefined}
+              className={`w-full bg-gray-950 border text-white rounded-xl pl-4 pr-16 py-2.5 font-mono tabular-nums focus:outline-none focus-visible:ring-2 transition-colors ${
+                distCheck.error
+                  ? "border-red-500 focus:border-red-400 focus-visible:ring-red-400"
+                  : "border-gray-700 focus:border-blue-500 focus-visible:ring-blue-400"
               }`}
             />
-            <span className="absolute right-3 top-2.5 text-xs text-gray-400">km</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"
+            >
+              km
+            </span>
           </div>
-          {distCheck.error && <p className="text-red-400 text-xs mt-1">{distCheck.error}</p>}
+          <div className="min-h-[1.25rem] mt-1">
+            {distCheck.error && (
+              <p id="fuel-distance-error" role="alert" className="text-red-400 text-xs">
+                {distCheck.error}
+              </p>
+            )}
+          </div>
 
           {/* Round-Trip Checkbox */}
-          <div className="mt-2.5 flex items-center justify-between flex-wrap gap-2">
+          <div className="mt-1.5 flex items-center justify-between flex-wrap gap-2 min-h-[1.5rem]">
             <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-300 hover:text-white select-none">
               <input
                 id="fuel-round-trip"
                 type="checkbox"
                 checked={isRoundTrip}
                 onChange={(e) => setIsRoundTrip(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-700 bg-gray-950 text-blue-600 focus:ring-blue-500 focus:ring-offset-gray-900 cursor-pointer"
+                className="w-4 h-4 rounded border-gray-700 bg-gray-950 text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 cursor-pointer"
               />
               <span>Round Trip (Return Journey)</span>
             </label>
-            {isTripValid && isRoundTrip && (
-              <span className="text-xs font-mono font-medium text-blue-400 bg-blue-950/60 border border-blue-800/50 px-2 py-0.5 rounded">
-                Effective: {formatUnits(effectiveDistance)} km ({formatUnits(distCheck.num)} × 2)
+            {isTripValid && trip && isRoundTrip && (
+              <span className="text-xs font-mono tabular-nums font-medium text-blue-300 bg-blue-950/60 border border-blue-800/50 px-2 py-0.5 rounded">
+                Effective: {formatAdaptiveIn(trip.effectiveDistance)} km ({formatAdaptiveIn(distCheck.num)} × 2)
               </span>
             )}
           </div>
@@ -344,15 +541,30 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
               type="text"
               inputMode="decimal"
               value={efficiency}
-              onChange={(e) => setEfficiency(e.target.value)}
-              placeholder="e.g. 16"
-              className={`w-full bg-gray-950 border text-white rounded-xl px-4 py-2.5 font-mono focus:outline-none transition-colors ${
-                effCheck.error ? "border-red-500 focus:border-red-500" : "border-gray-700 focus:border-blue-500"
+              onChange={(e) => updateCurrentFuelField("efficiency", e.target.value)}
+              placeholder={`e.g. ${activeConfig.defaultEfficiency}`}
+              aria-invalid={Boolean(effCheck.error)}
+              aria-describedby={effCheck.error ? "fuel-efficiency-error" : undefined}
+              className={`w-full bg-gray-950 border text-white rounded-xl pl-4 pr-24 py-2.5 font-mono tabular-nums focus:outline-none focus-visible:ring-2 transition-colors ${
+                effCheck.error
+                  ? "border-red-500 focus:border-red-400 focus-visible:ring-red-400"
+                  : "border-gray-700 focus:border-blue-500 focus-visible:ring-blue-400"
               }`}
             />
-            <span className="absolute right-3 top-2.5 text-xs text-gray-400">{activeConfig.efficiencyUnit}</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"
+            >
+              {activeConfig.efficiencyUnit}
+            </span>
           </div>
-          {effCheck.error && <p className="text-red-400 text-xs mt-1">{effCheck.error}</p>}
+          <div className="min-h-[1.25rem] mt-1">
+            {effCheck.error && (
+              <p id="fuel-efficiency-error" role="alert" className="text-red-400 text-xs">
+                {effCheck.error}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Price Input */}
@@ -366,15 +578,30 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
               type="text"
               inputMode="decimal"
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              placeholder="e.g. 102"
-              className={`w-full bg-gray-950 border text-white rounded-xl px-4 py-2.5 font-mono focus:outline-none transition-colors ${
-                priceCheck.error ? "border-red-500 focus:border-red-500" : "border-gray-700 focus:border-blue-500"
+              onChange={(e) => updateCurrentFuelField("price", e.target.value)}
+              placeholder={`e.g. ${activeConfig.defaultPrice}`}
+              aria-invalid={Boolean(priceCheck.error)}
+              aria-describedby={priceCheck.error ? "fuel-price-error" : undefined}
+              className={`w-full bg-gray-950 border text-white rounded-xl pl-4 pr-24 py-2.5 font-mono tabular-nums focus:outline-none focus-visible:ring-2 transition-colors ${
+                priceCheck.error
+                  ? "border-red-500 focus:border-red-400 focus-visible:ring-red-400"
+                  : "border-gray-700 focus:border-blue-500 focus-visible:ring-blue-400"
               }`}
             />
-            <span className="absolute right-3 top-2.5 text-xs text-gray-400">{activeConfig.priceUnit}</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"
+            >
+              {activeConfig.priceUnit}
+            </span>
           </div>
-          {priceCheck.error && <p className="text-red-400 text-xs mt-1">{priceCheck.error}</p>}
+          <div className="min-h-[1.25rem] mt-1">
+            {priceCheck.error && (
+              <p id="fuel-price-error" role="alert" className="text-red-400 text-xs">
+                {priceCheck.error}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Passengers / Split Cost */}
@@ -390,52 +617,87 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
               value={passengers}
               onChange={(e) => setPassengers(e.target.value)}
               placeholder="1"
-              className={`w-full bg-gray-950 border text-white rounded-xl px-4 py-2.5 font-mono focus:outline-none transition-colors ${
-                passCheck.error ? "border-red-500 focus:border-red-500" : "border-gray-700 focus:border-blue-500"
+              aria-invalid={Boolean(passCheck.error)}
+              aria-describedby={passCheck.error ? "fuel-passengers-error" : undefined}
+              className={`w-full bg-gray-950 border text-white rounded-xl pl-4 pr-24 py-2.5 font-mono tabular-nums focus:outline-none focus-visible:ring-2 transition-colors ${
+                passCheck.error
+                  ? "border-red-500 focus:border-red-400 focus-visible:ring-red-400"
+                  : "border-gray-700 focus:border-blue-500 focus-visible:ring-blue-400"
               }`}
             />
-            <span className="absolute right-3 top-2.5 text-xs text-gray-400">person(s)</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"
+            >
+              {passengerSuffix}
+            </span>
           </div>
-          {passCheck.error && <p className="text-red-400 text-xs mt-1">{passCheck.error}</p>}
+          <div className="min-h-[1.25rem] mt-1">
+            {passCheck.error && (
+              <p id="fuel-passengers-error" role="alert" className="text-red-400 text-xs">
+                {passCheck.error}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
+      {/* Derived Trip Overflow Alert */}
+      {trip && !trip.valid && trip.error && (
+        <div
+          id="fuel-trip-error"
+          role="alert"
+          className="mb-6 bg-red-950/60 border border-red-800 text-red-300 text-sm px-4 py-3 rounded-xl"
+        >
+          {trip.error}
+        </div>
+      )}
+
       {/* Main Single Trip Result Display Box */}
-      <div className="bg-gray-950 border border-gray-800 rounded-xl p-5 mb-6">
+      <div
+        aria-live="polite"
+        className="bg-gray-950 border border-gray-800 rounded-xl p-5 mb-6"
+      >
         <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
           <span className="text-xs uppercase tracking-wider text-gray-400">
-            Estimated Trip Fuel Cost {isRoundTrip && <span className="text-blue-400 font-semibold">(Round Trip)</span>}
+            Estimated Trip Fuel Cost{" "}
+            {isRoundTrip && <span className="text-blue-400 font-semibold">(Round Trip)</span>}
           </span>
-          {isTripValid && (
-            <span className="text-xs text-gray-500">
-              Distance: <strong className="text-gray-300">{formatUnits(effectiveDistance)} km</strong>
+          {isTripValid && trip && (
+            <span className="text-xs text-gray-400 tabular-nums">
+              Distance:{" "}
+              <strong className="text-gray-200">{formatAdaptiveIn(trip.effectiveDistance)} km</strong>
             </span>
           )}
         </div>
-        <div className="text-3xl sm:text-4xl font-extrabold text-blue-400 font-mono mb-4">
-          {isTripValid ? `₹${formatCurrency(totalCost)}` : "—"}
+        <div className="text-3xl sm:text-4xl font-extrabold text-blue-400 font-mono tabular-nums mb-4">
+          {isTripValid && trip ? `₹${formatInr2(trip.totalCost)}` : "—"}
         </div>
 
         {/* Trip Breakdown Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-gray-800/80">
           <div className="bg-gray-900/60 p-3 rounded-lg border border-gray-800">
             <span className="block text-xs text-gray-400">{activeConfig.consumptionLabel}</span>
-            <span className="text-base font-semibold text-white font-mono">
-              {isTripValid ? `${formatUnits(totalFuel)} ${activeConfig.unit}` : "—"}
+            <span className="text-base font-semibold text-white font-mono tabular-nums">
+              {isTripValid && trip ? formatFuelQuantity(trip.totalFuel) : "—"}
             </span>
           </div>
           <div className="bg-gray-900/60 p-3 rounded-lg border border-gray-800">
             <span className="block text-xs text-gray-400">Running Cost / km</span>
-            <span className="text-base font-semibold text-green-400 font-mono">
-              {isTripValid ? `₹${formatCurrency(costPerKm)} / km` : "—"}
+            <span className="text-base font-semibold text-green-400 font-mono tabular-nums">
+              {isTripValid && trip ? `₹${formatInr2(trip.costPerKm)} / km` : "—"}
             </span>
           </div>
           <div className="bg-gray-900/60 p-3 rounded-lg border border-gray-800">
             <span className="block text-xs text-gray-400">
-              {passCheck.num > 1 ? `Cost per Person (${passCheck.num})` : "Cost per Person"}
+              {passCheck.valid && passCheck.num > 1
+                ? `Cost per Person (${passCheck.num})`
+                : "Cost per Person"}
             </span>
-            <span className="text-base font-semibold text-yellow-400 font-mono">
-              {isTripValid ? `₹${formatCurrency(costPerPassenger)}` : "—"}
+            <span className="text-base font-semibold text-yellow-400 font-mono tabular-nums">
+              {isTripValid && trip && trip.perPersonCost !== null
+                ? `₹${formatInr2(trip.perPersonCost)}`
+                : "—"}
             </span>
           </div>
         </div>
@@ -446,10 +708,11 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-              <span>📅</span> Regular Commute Expense Projection
+              <span aria-hidden="true">📅</span> Regular Commute Expense Projection
             </h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              Estimate recurring fuel expenses based on your daily one-way distance ({distCheck.isValid ? `${distCheck.num} km` : "entered distance"}).
+              Estimate recurring fuel expenses based on your daily one-way distance (
+              {distCheck.valid ? `${formatAdaptiveIn(distCheck.num)} km` : "entered distance"}).
             </p>
           </div>
         </div>
@@ -464,13 +727,19 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
                 type="checkbox"
                 checked={commuteIncludeReturn}
                 onChange={(e) => setCommuteIncludeReturn(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-700 bg-gray-950 text-blue-600 focus:ring-blue-500 focus:ring-offset-gray-900 cursor-pointer"
+                className="w-4 h-4 rounded border-gray-700 bg-gray-950 text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 cursor-pointer"
               />
               <span className="font-medium">Include return journey in daily commute (2-way)</span>
             </label>
-            <p className="text-gray-500 mt-1 pl-6">
-              Daily distance: <strong className="text-gray-300">{isTripValid ? `${formatUnits(dailyCommuteDistance)} km` : "—"}</strong>{" "}
-              {commuteIncludeReturn ? `(${distCheck.num} km × 2)` : "(one-way only)"}
+            <p className="text-gray-400 mt-1.5 pl-6">
+              Daily distance:{" "}
+              <strong className="text-gray-200 tabular-nums">
+                {isDailyPreviewSafe ? `${formatAdaptiveIn(dailyPreviewDist)} km` : "—"}
+              </strong>{" "}
+              {distCheck.valid &&
+                (commuteIncludeReturn
+                  ? `(${formatAdaptiveIn(distCheck.num)} km × 2)`
+                  : "(one-way only)")}
             </p>
           </div>
 
@@ -485,11 +754,19 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
                   <button
                     key={preset}
                     type="button"
-                    onClick={() => setCommuteDays(preset)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
-                      commuteDays === preset
-                        ? "bg-blue-600 text-white font-bold"
-                        : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"
+                    aria-pressed={commuteDays.trim() === preset}
+                    onClick={() => {
+                      setCommuteDays(preset);
+                      trackToolAction(
+                        "apply_preset",
+                        "fuel-cost-calculator",
+                        `${preset}d_commute`
+                      );
+                    }}
+                    className={`px-2 py-0.5 rounded text-xs font-mono tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                      commuteDays.trim() === preset
+                        ? "bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                        : "bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white"
                     }`}
                   >
                     {preset}d
@@ -505,87 +782,153 @@ ${passCheck.num > 1 ? `• Per Person (${passCheck.num} people): ₹${formatCurr
                 value={commuteDays}
                 onChange={(e) => setCommuteDays(e.target.value)}
                 placeholder="22"
-                className={`w-full bg-gray-950 border text-white rounded-lg px-3 py-1.5 font-mono text-xs focus:outline-none transition-colors ${
-                  commuteDaysCheck.error ? "border-red-500 focus:border-red-500" : "border-gray-700 focus:border-blue-500"
+                aria-invalid={Boolean(commuteDaysCheck.error)}
+                aria-describedby={commuteDaysCheck.error ? "commute-days-error" : undefined}
+                className={`w-full bg-gray-950 border text-white rounded-lg pl-3 pr-24 py-1.5 font-mono tabular-nums text-xs focus:outline-none focus-visible:ring-2 transition-colors ${
+                  commuteDaysCheck.error
+                    ? "border-red-500 focus:border-red-400 focus-visible:ring-red-400"
+                    : "border-gray-700 focus:border-blue-500 focus-visible:ring-blue-400"
                 }`}
               />
-              <span className="absolute right-3 top-1.5 text-gray-500">days/month</span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"
+              >
+                {commuteDaysSuffix}
+              </span>
             </div>
-            {commuteDaysCheck.error && (
-              <p className="text-red-400 text-[11px] mt-1">{commuteDaysCheck.error}</p>
-            )}
+            <div className="min-h-[1.25rem] mt-1">
+              {commuteDaysCheck.error && (
+                <p id="commute-days-error" role="alert" className="text-red-400 text-xs">
+                  {commuteDaysCheck.error}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
+        {/* Commute Overflow Error */}
+        {trip && trip.valid && trip.commuteError && (
+          <div
+            id="fuel-commute-error"
+            role="alert"
+            className="mb-3 bg-red-950/60 border border-red-800 text-red-300 text-xs px-3 py-2 rounded-lg"
+          >
+            {trip.commuteError}
+          </div>
+        )}
+
         {/* Commute Projections Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+        <div aria-live="polite" className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           <div className="bg-gray-900/80 p-3 rounded-lg border border-gray-800">
             <span className="block text-xs text-gray-400">Daily Commute</span>
-            <span className="text-base font-bold text-white font-mono">
-              {isCommuteValid ? `₹${formatCurrency(dailyCommuteCost)}` : "—"}
+            <span className="text-base font-bold text-white font-mono tabular-nums">
+              {isCommuteValid && trip ? `₹${formatInr2(trip.dailyCommuteCost)}` : "—"}
             </span>
-            <span className="block text-[11px] text-gray-500 mt-0.5">
-              {isCommuteValid ? `${formatUnits(dailyCommuteDistance)} km / day` : "—"}
+            <span className="block text-xs text-gray-400 mt-0.5 tabular-nums">
+              {isCommuteValid && trip
+                ? `${formatAdaptiveIn(trip.dailyCommuteDist)} km / day`
+                : "—"}
             </span>
           </div>
 
           <div className="bg-gray-900/80 p-3 rounded-lg border border-gray-800">
             <span className="block text-xs text-gray-400">
-              Monthly Cost ({commuteDaysCheck.isValid ? `${commuteDaysCheck.num} days` : "—"})
+              Monthly Cost (
+              {commuteDaysCheck.valid
+                ? `${commuteDaysCheck.num} ${commuteDaysCheck.num === 1 ? "day" : "days"}`
+                : "—"}
+              )
             </span>
-            <span className="text-base font-bold text-blue-400 font-mono">
-              {isCommuteValid ? `₹${formatCurrency(monthlyCommuteCost)}` : "—"}
+            <span className="text-base font-bold text-blue-400 font-mono tabular-nums">
+              {isCommuteValid && trip ? `₹${formatInr2(trip.monthlyCommuteCost)}` : "—"}
             </span>
-            <span className="block text-[11px] text-gray-500 mt-0.5">
-              {isCommuteValid ? `${formatUnits(dailyCommuteDistance * commuteDaysCheck.num)} km / mo` : "—"}
+            <span className="block text-xs text-gray-400 mt-0.5 tabular-nums">
+              {isCommuteValid && isSafeValue(monthlyCommuteDist)
+                ? `${formatAdaptiveIn(monthlyCommuteDist)} km / mo`
+                : "—"}
             </span>
           </div>
 
           <div className="bg-gray-900/80 p-3 rounded-lg border border-gray-800">
             <span className="block text-xs text-gray-400">Yearly Projection (12 mo)</span>
-            <span className="text-base font-bold text-green-400 font-mono">
-              {isCommuteValid ? `₹${formatCurrency(yearlyCommuteCost)}` : "—"}
+            <span className="text-base font-bold text-green-400 font-mono tabular-nums">
+              {isCommuteValid && trip ? `₹${formatInr2(trip.yearlyCommuteCost)}` : "—"}
             </span>
-            <span className="block text-[11px] text-gray-500 mt-0.5">
-              {isCommuteValid ? `${formatUnits(dailyCommuteDistance * commuteDaysCheck.num * 12)} km / yr` : "—"}
+            <span className="block text-xs text-gray-400 mt-0.5 tabular-nums">
+              {isCommuteValid && trip && isSafeValue(yearlyCommuteDist)
+                ? `${formatAdaptiveIn(yearlyCommuteDist)} km / yr (≈ ₹${formatInrRounded(trip.yearlyCommuteCost)})`
+                : "—"}
             </span>
           </div>
         </div>
       </div>
 
+      {/* Copy Error Banner */}
+      {copyError && (
+        <div
+          id="fuel-copy-error"
+          role="alert"
+          className="mb-4 bg-red-950/60 border border-red-800 text-red-300 text-xs px-3 py-2 rounded-lg"
+        >
+          {copyError}
+        </div>
+      )}
+
       {/* Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleCopySummary}
             disabled={!isTripValid}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors inline-flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
               isTripValid
-                ? "bg-gray-800 hover:bg-gray-700 text-white"
-                : "bg-gray-800/40 text-gray-500 cursor-not-allowed"
+                ? "bg-blue-600 hover:bg-blue-700 text-white"
+                : "bg-gray-800/60 text-gray-400 cursor-not-allowed"
             }`}
           >
             {copied ? (
               <>
-                <span className="text-green-400">✓</span> Copied to Clipboard
+                <span aria-hidden="true" className="text-green-300">
+                  ✓
+                </span>{" "}
+                Copied to Clipboard
               </>
             ) : (
               <>
-                <span>📋</span> Copy Trip Summary
+                <span aria-hidden="true">📋</span> Copy Trip Summary
               </>
             )}
           </button>
+          {isTripValid && tripSummaryText ? (
+            <a
+              href={buildWhatsAppShareUrl(tripSummaryText)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackToolAction("share_whatsapp", "fuel-cost-calculator", fuelType)
+              }
+              aria-label="Share on WhatsApp — trip fuel summary (opens in new tab)"
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-green-700 hover:bg-green-800 text-white transition-colors inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
+            >
+              <span aria-hidden="true">💬</span> Share on WhatsApp
+            </a>
+          ) : (
+            <span className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gray-800/60 text-gray-400 cursor-not-allowed inline-flex items-center gap-1.5 select-none">
+              <span aria-hidden="true">💬</span> Share on WhatsApp
+            </span>
+          )}
           <button
             type="button"
             onClick={handleReset}
-            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-gray-400 hover:text-white bg-transparent hover:bg-gray-800/60 transition-colors"
+            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-gray-300 hover:text-white bg-gray-800/60 hover:bg-gray-700/80 border border-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
             Reset
           </button>
         </div>
 
-        <span className="text-xs text-gray-500">Calculated locally in browser</span>
+        <span className="text-xs text-gray-400">Calculated locally in browser</span>
       </div>
     </div>
   );

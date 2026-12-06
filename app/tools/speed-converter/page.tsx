@@ -1,28 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import SpeedConverter from "@/components/SpeedConverter";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import FaqSection, { type FaqEntry } from "@/components/FaqSection";
+import FormulaVerificationNote from "@/components/FormulaVerificationNote";
+import JsonLd from "@/components/JsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Speed Converter – km/h to mph, m/s & Knots",
   description:
     "Free speed unit converter: convert km/h to mph, mph to km/h, m/s, knots, ft/s, and Mach instantly with conversion formulas, tables, and worked examples.",
-  alternates: { canonical: "https://toolhub.org.in/tools/speed-converter" },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    siteName: "ToolHub",
-    url: "https://toolhub.org.in/tools/speed-converter",
-    title: "Speed Unit Converter – km/h, mph, m/s, Knots | ToolHub",
-    description:
-      "Convert speed values between km/h, mph, m/s, knots, and ft/s instantly in your browser. Complete conversion formulas and reference tables.",
-  },
-  twitter: {
-    card: "summary",
-    title: "Speed Unit Converter – km/h, mph, m/s, Knots | ToolHub",
-    description:
-      "Convert speed values between km/h, mph, m/s, knots, and ft/s instantly in your browser. Complete conversion formulas and reference tables.",
-  },
-};
+  path: "/tools/speed-converter",
+});
 
 const webAppSchema = {
   "@context": "https://schema.org",
@@ -31,152 +20,141 @@ const webAppSchema = {
   url: "https://toolhub.org.in/tools/speed-converter",
   applicationCategory: "UtilityApplication",
   operatingSystem: "All",
+  browserRequirements: "Requires JavaScript. Requires HTML5.",
+  isAccessibleForFree: true,
+  inLanguage: "en-IN",
   offers: {
     "@type": "Offer",
     price: "0",
     priceCurrency: "INR",
   },
+  publisher: {
+    "@id": "https://toolhub.org.in/#organization",
+  },
   description:
     "Free online speed converter to convert between km/h, mph, m/s, knots, ft/s, and Mach with instant calculations.",
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "How do you convert kmph (km/h) to mph?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "To convert kmph (kilometers per hour) to mph (miles per hour), divide the speed by 1.609344 (or multiply by 0.621371). For instance, 100 km/h divided by 1.609344 equals 62.14 mph.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "What is 100 km/h in mph?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "100 km/h is equal to exactly 62.1371 miles per hour (commonly rounded to 62.14 mph). In terms of SI velocity, 100 km/h also equals 27.78 meters per second (m/s) and 53.99 knots.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Why do some countries use mph while others use km/h?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "The majority of the world uses the International System of Units (SI metric system), measuring road speed in kilometers per hour (km/h). A few nations, primarily the United States, the United Kingdom, and several Caribbean nations, continue to use the Imperial / US Customary system measuring distance in miles and speed in miles per hour (mph).",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "How can I quickly estimate km/h to mph in my head?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "A quick mental rule of thumb is multiplying the km/h value by 0.6. For example, 100 km/h × 0.6 = 60 mph (actual is 62.14 mph). Another popular shortcut uses the Fibonacci sequence (3, 5, 8, 13, 21, 34, 55, 89) as an approximation: 50 km/h is approximately 31 mph (actual is 31.07 mph), and 80 km/h is approximately 50 mph (actual is 49.71 mph).",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "What is a knot and where is it used?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "A knot (kn) equals one nautical mile per hour (exactly 1.852 km/h or approximately 1.151 mph). It is the global standard unit in aviation, marine navigation, and meteorology. While one nautical mile is defined as exactly 1,852 metres, its historical relationship to one minute of latitude is approximate because Earth's latitude geometry varies (Earth is an oblate spheroid, not a perfect sphere).",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Is Mach speed a constant number?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Mach 1 represents the local speed of sound, which in reality varies depending on air temperature and pressure. For standard conversion purposes, this calculator uses a fixed reference speed of sound at sea level in dry air at 20°C (Mach 1 = 1,234.8 km/h, 343 m/s, or approximately 767.3 mph). The calculator does not dynamically adjust Mach conversion for changing altitude or temperature.",
-      },
-    },
-  ],
-};
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://toolhub.org.in/",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Tools",
-      item: "https://toolhub.org.in/tools",
-    },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: "Speed Unit Converter",
-      item: "https://toolhub.org.in/tools/speed-converter",
-    },
-  ],
-};
+const FAQS: FaqEntry[] = [
+  {
+    question: "How do you convert kmph (km/h) to mph?",
+    answerText:
+      "To convert kmph (kilometers per hour) to mph (miles per hour), divide the speed by 1.609344 (or multiply by 0.621371). For instance, 100 km/h divided by 1.609344 equals 62.14 mph.",
+  },
+  {
+    question: "What is 100 km/h in mph?",
+    answerText:
+      "100 km/h is equal to exactly 62.1371 miles per hour (commonly rounded to 62.14 mph). In terms of SI velocity, 100 km/h also equals 27.78 meters per second (m/s) and 53.99 knots.",
+  },
+  {
+    question: "Why do some countries use mph while others use km/h?",
+    answerText:
+      "The majority of the world uses the International System of Units (SI metric system), measuring road speed in kilometers per hour (km/h). A few nations, primarily the United States, the United Kingdom, and several Caribbean nations, continue to use the Imperial / US Customary system measuring distance in miles and speed in miles per hour (mph).",
+  },
+  {
+    question: "How can I quickly estimate km/h to mph in my head?",
+    answerText:
+      "A quick mental rule of thumb is multiplying the km/h value by 0.6. For example, 100 km/h × 0.6 = 60 mph (actual is 62.14 mph). Another popular shortcut uses the Fibonacci sequence (3, 5, 8, 13, 21, 34, 55, 89) as an approximation: 50 km/h is approximately 31 mph (actual is 31.07 mph), and 80 km/h is approximately 50 mph (actual is 49.71 mph).",
+  },
+  {
+    question: "What is a knot and where is it used?",
+    answerText:
+      "A knot (kn) equals one nautical mile per hour (exactly 1.852 km/h or approximately 1.151 mph). It is the global standard unit in aviation, marine navigation, and meteorology. While one nautical mile is defined as exactly 1,852 metres, its historical relationship to one minute of latitude is approximate because Earth's latitude geometry varies (Earth is an oblate spheroid, not a perfect sphere).",
+  },
+  {
+    question: "Is Mach speed a constant number?",
+    answerText:
+      "Mach 1 represents the local speed of sound, which in reality varies depending on air temperature and pressure. For standard conversion purposes, this calculator uses a fixed reference speed of sound at sea level in dry air at 20°C (Mach 1 = 1,234.8 km/h, 343 m/s, or approximately 767.3 mph). The calculator does not dynamically adjust Mach conversion for changing altitude or temperature.",
+  },
+];
 
 export default function SpeedConverterPage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      <JsonLd data={webAppSchema} />
 
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-gray-400">
-          <ol className="flex items-center gap-2">
-            <li>
-              <Link href="/" className="hover:text-white transition-colors">
-                Home
-              </Link>
-            </li>
-            <li>/</li>
-            <li>
-              <Link href="/tools" className="hover:text-white transition-colors">
-                Tools
-              </Link>
-            </li>
-            <li>/</li>
-            <li className="text-gray-200" aria-current="page">
-              Speed Unit Converter
-            </li>
-          </ol>
-        </nav>
+      <div className="max-w-4xl mx-auto px-4 py-10">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: "/" },
+            { name: "Tools", href: "/tools" },
+            { name: "Speed Unit Converter", href: "/tools/speed-converter" },
+          ]}
+        />
 
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-3">
+        <header className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
             Speed Unit Converter
           </h1>
-          <p className="text-gray-400 text-base md:text-lg leading-relaxed">
+          <p className="text-gray-300 text-base sm:text-lg leading-relaxed max-w-3xl">
             Convert speed values across kilometers per hour (km/h), miles per hour (mph),
             meters per second (m/s), knots, feet per second (ft/s), and Mach.
             Instant, client-side calculations with comprehensive formulas.
           </p>
-        </div>
+        </header>
 
         {/* Converter Tool */}
-        <div className="mb-14">
+        <div className="mb-10">
           <SpeedConverter />
         </div>
 
+        {/* How to Use Steps + Scientific Notation Note */}
+        <section className="mb-10 bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+          <h2 className="text-2xl font-bold text-white mb-4">
+            How to Use the Speed Converter
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div className="bg-gray-950 border border-gray-800 rounded-xl p-4">
+              <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                Step 1
+              </span>
+              <h3 className="text-sm font-semibold text-white mt-1 mb-1">
+                Enter Any Speed Value
+              </h3>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Type a non-negative integer or decimal value in <em>Enter Speed Value</em>, or tap
+                one of the quick preset buttons above the grid.
+              </p>
+            </div>
+            <div className="bg-gray-950 border border-gray-800 rounded-xl p-4">
+              <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                Step 2
+              </span>
+              <h3 className="text-sm font-semibold text-white mt-1 mb-1">
+                Select Your Source Unit
+              </h3>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Pick the unit of your measurement (<code className="text-gray-200">km/h</code>,{" "}
+                <code className="text-gray-200">mph</code>, <code className="text-gray-200">m/s</code>,{" "}
+                <code className="text-gray-200">kn</code>, <code className="text-gray-200">ft/s</code>,
+                or <code className="text-gray-200">Ma</code>) from the dropdown.
+              </p>
+            </div>
+            <div className="bg-gray-950 border border-gray-800 rounded-xl p-4">
+              <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                Step 3
+              </span>
+              <h3 className="text-sm font-semibold text-white mt-1 mb-1">
+                Read All Conversions Live
+              </h3>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Compare converted values across all six units simultaneously in the results grid,
+                with your selected source unit highlighted in blue.
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-gray-400 bg-gray-950 border border-gray-800/80 rounded-xl p-3.5 leading-relaxed">
+            <strong className="text-gray-200">Scientific Notation Note:</strong> Very small converted
+            outputs below <code className="text-gray-200">0.0001</code> (for example, low road speeds
+            expressed in Mach) are automatically shown in scientific notation (such as{" "}
+            <code className="text-gray-200">8.0985e-5</code>) so precision is preserved instead of
+            rounding to zero.
+          </p>
+        </section>
+
         {/* Informational & Educational Content */}
-        <div className="space-y-12 text-gray-300 leading-relaxed border-t border-gray-800 pt-10">
+        <div className="space-y-10 text-gray-300 leading-relaxed border-t border-gray-800 pt-10">
           {/* Supported Units Explanation */}
           <section>
             <h2 className="text-2xl font-bold text-white mb-4">
@@ -247,11 +225,11 @@ export default function SpeedConverterPage() {
           {/* Mathematical Formulas & Step-by-Step Examples */}
           <section>
             <h2 className="text-2xl font-bold text-white mb-4">
-              Mathematical Conversion Formulas & Step-by-Step Examples
+              Mathematical Conversion Formulas &amp; Step-by-Step Examples
             </h2>
             <div className="space-y-4">
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <div className="flex items-baseline justify-between mb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <h3 className="font-semibold text-white">Converting km/h to mph</h3>
                   <span className="font-mono text-xs text-blue-400">Formula: mph = km/h ÷ 1.609344</span>
                 </div>
@@ -264,7 +242,7 @@ export default function SpeedConverterPage() {
               </div>
 
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <div className="flex items-baseline justify-between mb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <h3 className="font-semibold text-white">Converting mph to km/h</h3>
                   <span className="font-mono text-xs text-blue-400">Formula: km/h = mph × 1.609344</span>
                 </div>
@@ -277,7 +255,7 @@ export default function SpeedConverterPage() {
               </div>
 
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <div className="flex items-baseline justify-between mb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <h3 className="font-semibold text-white">Converting km/h to m/s</h3>
                   <span className="font-mono text-xs text-blue-400">Formula: m/s = km/h ÷ 3.6</span>
                 </div>
@@ -290,7 +268,7 @@ export default function SpeedConverterPage() {
               </div>
 
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <div className="flex items-baseline justify-between mb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <h3 className="font-semibold text-white">Converting m/s to km/h</h3>
                   <span className="font-mono text-xs text-blue-400">Formula: km/h = m/s × 3.6</span>
                 </div>
@@ -303,7 +281,7 @@ export default function SpeedConverterPage() {
               </div>
 
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <div className="flex items-baseline justify-between mb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <h3 className="font-semibold text-white">Converting Knots to km/h</h3>
                   <span className="font-mono text-xs text-blue-400">Formula: km/h = kn × 1.852</span>
                 </div>
@@ -324,28 +302,36 @@ export default function SpeedConverterPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-400">
               <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
-                <h3 className="text-white font-semibold mb-1">🚗 Driving & Car Rentals Abroad</h3>
+                <h3 className="text-white font-semibold mb-1">
+                  <span aria-hidden="true">🚗</span> Driving &amp; Car Rentals Abroad
+                </h3>
                 <p className="text-xs">
                   Travelers renting a car in the UK or US encounter road signs in mph, while visitors driving in India,
                   Europe, or Canada see limits in km/h. This converter prevents speeding violations when reading unfamiliar speedometer dials.
                 </p>
               </div>
               <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
-                <h3 className="text-white font-semibold mb-1">✈️ Aviation & Sailing Planning</h3>
+                <h3 className="text-white font-semibold mb-1">
+                  <span aria-hidden="true">✈️</span> Aviation &amp; Sailing Planning
+                </h3>
                 <p className="text-xs">
                   Pilots and boat captains measure vessel speed in knots. Converting to km/h or mph helps passengers
                   and shore crews easily understand journey progress and arrival schedules.
                 </p>
               </div>
               <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
-                <h3 className="text-white font-semibold mb-1">🔬 Science, Engineering & STEM</h3>
+                <h3 className="text-white font-semibold mb-1">
+                  <span aria-hidden="true">🔬</span> Science, Engineering &amp; STEM
+                </h3>
                 <p className="text-xs">
                   Physics problems routinely require vehicle speeds expressed in km/h to be converted to m/s before
-                  calculating kinetic energy ($E_k = \frac{1}{2}mv^2$) or stopping distance.
+                  calculating kinetic energy (<code className="font-mono text-gray-200">Eₖ = ½mv²</code>) or stopping distance.
                 </p>
               </div>
               <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
-                <h3 className="text-white font-semibold mb-1">🏃 Athletics, Cycling & Fitness</h3>
+                <h3 className="text-white font-semibold mb-1">
+                  <span aria-hidden="true">🏃</span> Athletics, Cycling &amp; Fitness
+                </h3>
                 <p className="text-xs">
                   Runners and cyclists often switch between metric pace (min/km) and treadmill speed presets (mph or km/h)
                   to set targeted interval workout speeds.
@@ -362,18 +348,29 @@ export default function SpeedConverterPage() {
             <p className="text-xs text-gray-400 mb-3 italic">
               Note: The speed figures listed below are illustrative everyday reference examples and general approximations, not fixed or universal standards.
             </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border border-gray-800 text-sm">
+            <p className="text-xs text-gray-400 mb-2 sm:hidden">
+              Swipe horizontally to view all columns →
+            </p>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Everyday speed reference points table"
+              className="overflow-x-auto border border-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">
+                  Everyday speed reference benchmarks across km/h, mph, m/s, and knots
+                </caption>
                 <thead className="bg-gray-900 text-gray-200">
                   <tr>
-                    <th className="p-3 border-b border-gray-800">Activity / Scenario</th>
-                    <th className="p-3 border-b border-gray-800">km/h</th>
-                    <th className="p-3 border-b border-gray-800">mph</th>
-                    <th className="p-3 border-b border-gray-800">m/s</th>
-                    <th className="p-3 border-b border-gray-800">Knots</th>
+                    <th scope="col" className="p-3 border-b border-gray-800">Activity / Scenario</th>
+                    <th scope="col" className="p-3 border-b border-gray-800">km/h</th>
+                    <th scope="col" className="p-3 border-b border-gray-800">mph</th>
+                    <th scope="col" className="p-3 border-b border-gray-800">m/s</th>
+                    <th scope="col" className="p-3 border-b border-gray-800">Knots</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-800 text-xs md:text-sm">
+                <tbody className="divide-y divide-gray-800 text-xs sm:text-sm">
                   <tr>
                     <td className="p-3 text-white">Average Human Walking Pace</td>
                     <td className="p-3 font-mono">5.0 km/h</td>
@@ -427,114 +424,65 @@ export default function SpeedConverterPage() {
               </table>
             </div>
           </section>
-
-          {/* Frequently Asked Questions */}
-          <section>
-            <h2 className="text-2xl font-bold text-white mb-4">
-              Frequently Asked Questions (FAQ)
-            </h2>
-            <div className="space-y-4">
-              <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <h3 className="font-semibold text-white mb-2 text-base">
-                  How do you convert kmph (km/h) to mph?
-                </h3>
-                <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                  To convert kmph (kilometers per hour) to mph (miles per hour), divide the speed by 1.609344 (or multiply by 0.621371). For instance, 100 km/h divided by 1.609344 equals 62.14 mph.
-                </p>
-              </div>
-
-              <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <h3 className="font-semibold text-white mb-2 text-base">
-                  What is 100 km/h in mph?
-                </h3>
-                <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                  100 km/h is equal to exactly 62.1371 miles per hour (commonly rounded to 62.14 mph). In terms of SI velocity, 100 km/h also equals 27.78 meters per second (m/s) and 53.99 knots.
-                </p>
-              </div>
-
-              <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <h3 className="font-semibold text-white mb-2 text-base">
-                  Why do some countries use mph while others use km/h?
-                </h3>
-                <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                  The majority of the world uses the International System of Units (SI metric system), measuring road speed in kilometers per hour (km/h). A few nations, primarily the United States, the United Kingdom, and several Caribbean nations, continue to use the Imperial / US Customary system measuring distance in miles and speed in miles per hour (mph).
-                </p>
-              </div>
-
-              <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <h3 className="font-semibold text-white mb-2 text-base">
-                  How can I quickly estimate km/h to mph in my head?
-                </h3>
-                <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                  A quick mental rule of thumb is multiplying the km/h value by 0.6. For example, 100 km/h × 0.6 = 60 mph (actual is 62.14 mph). Another popular shortcut uses the Fibonacci sequence (3, 5, 8, 13, 21, 34, 55, 89) as an approximation: 50 km/h is approximately 31 mph (actual is 31.07 mph), and 80 km/h is approximately 50 mph (actual is 49.71 mph).
-                </p>
-              </div>
-
-              <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <h3 className="font-semibold text-white mb-2 text-base">
-                  What is a knot and where is it used?
-                </h3>
-                <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                  A knot (kn) equals one nautical mile per hour (exactly 1.852 km/h or approximately 1.151 mph). It is the global standard unit in aviation, marine navigation, and meteorology. While one nautical mile is defined as exactly 1,852 metres, its historical relationship to one minute of latitude is approximate because Earth&apos;s latitude geometry varies (Earth is an oblate spheroid, not a perfect sphere).
-                </p>
-              </div>
-
-              <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-                <h3 className="font-semibold text-white mb-2 text-base">
-                  Is Mach speed a constant number?
-                </h3>
-                <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                  Mach 1 represents the local speed of sound, which in reality varies depending on air temperature and pressure. For standard conversion purposes, this calculator uses a fixed reference speed of sound at sea level in dry air at 20°C (Mach 1 = 1,234.8 km/h, 343 m/s, or approximately 767.3 mph). The calculator does not dynamically adjust Mach conversion for changing altitude or temperature.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Contextual Links to Other Travel Calculators */}
-          <section className="bg-gray-900/60 border border-gray-800 rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-white mb-2">Explore Related Travel & Calculation Tools</h3>
-            <p className="text-xs text-gray-400 mb-4">
-              Need to compute trip duration, journey distance, or fuel expenditure for your route?
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Link
-                href="/tools/speed-distance-time"
-                className="bg-gray-950 border border-gray-800 hover:border-blue-500/50 p-3.5 rounded-xl transition-all group"
-              >
-                <div className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
-                  ⏱️ Speed Distance Time
-                </div>
-                <div className="text-xs text-gray-400 mt-1">
-                  Solve for speed, journey distance, or travel time with automatic conversions.
-                </div>
-              </Link>
-              <Link
-                href="/tools/fuel-cost-calculator"
-                className="bg-gray-950 border border-gray-800 hover:border-blue-500/50 p-3.5 rounded-xl transition-all group"
-              >
-                <div className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
-                  ⛽ Fuel Cost Calculator
-                </div>
-                <div className="text-xs text-gray-400 mt-1">
-                  Calculate fuel expenses, mileage, and cost per km for Petrol, Diesel, CNG & EVs.
-                </div>
-              </Link>
-              <a
-                href="https://speedometer.toolhub.org.in/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-gray-950 border border-gray-800 hover:border-blue-500/50 p-3.5 rounded-xl transition-all group"
-              >
-                <div className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
-                  🚀 GPS Speedometer ↗
-                </div>
-                <div className="text-xs text-gray-400 mt-1">
-                  Track live travel velocity using device GPS in your mobile browser.
-                </div>
-              </a>
-            </div>
-          </section>
         </div>
+
+        {/* Formula & Methodology Verification */}
+        <FormulaVerificationNote
+          formulaSummary="Exact conversion factors via km/h base: 1 m/s = 3.6 km/h, 1 mph = 1.609344 km/h, 1 knot = 1.852 km/h, 1 ft/s = 1.09728 km/h (0.3048 m/s), and standard Sea-Level Mach 1 at 20°C = 343 m/s (1,234.8 km/h)."
+          sourceNote="Follows international SI metric, NIST statute mile (1,609.344 m), and ICAO/maritime international nautical mile (1,852 m) definitions."
+        />
+
+        {/* Frequently Asked Questions */}
+        <FaqSection title="Frequently Asked Questions (FAQ)" items={FAQS} />
+
+        {/* Contextual Links to Other Travel Calculators */}
+        <section className="mt-8 bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-white mb-2">
+            Explore Related Travel &amp; Calculation Tools
+          </h2>
+          <p className="text-xs text-gray-400 mb-4">
+            Need to compute trip duration, journey distance, or fuel expenditure for your route?
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Link
+              href="/tools/speed-distance-time"
+              className="bg-gray-950 border border-gray-800 hover:border-blue-500/50 p-3.5 rounded-xl transition-all group"
+            >
+              <div className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                <span aria-hidden="true">⏱️</span> Speed Distance Time
+              </div>
+              <div className="text-xs text-gray-400 mt-1">
+                Solve for speed, journey distance, or travel time with automatic conversions.
+              </div>
+            </Link>
+            <Link
+              href="/tools/fuel-cost-calculator"
+              className="bg-gray-950 border border-gray-800 hover:border-blue-500/50 p-3.5 rounded-xl transition-all group"
+            >
+              <div className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                <span aria-hidden="true">⛽</span> Fuel Cost Calculator
+              </div>
+              <div className="text-xs text-gray-400 mt-1">
+                Calculate fuel expenses, mileage, and cost per km for Petrol, Diesel, CNG &amp; EVs.
+              </div>
+            </Link>
+            <a
+              href="https://speedometer.toolhub.org.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-gray-950 border border-gray-800 hover:border-blue-500/50 p-3.5 rounded-xl transition-all group"
+            >
+              <div className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                <span aria-hidden="true">🚀</span> GPS Speedometer{" "}
+                <span aria-hidden="true">↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </div>
+              <div className="text-xs text-gray-400 mt-1">
+                Track live travel velocity using device GPS in your mobile browser.
+              </div>
+            </a>
+          </div>
+        </section>
       </div>
     </>
   );

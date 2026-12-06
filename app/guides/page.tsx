@@ -1,127 +1,74 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import { GUIDES, HOSTED_TOOLS, SITE_URL } from "@/lib/catalog";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Practical Travel, Mileage & Fuel Cost Guides",
+export const metadata: Metadata = createPageMetadata({
+  title: "Indian Fuel, Land & CGPA Formula Guides",
   description:
-    "Step-by-step Indian driving and calculation guides: car running cost per km, 100 km petrol expenses, real-world mileage tracking & fuel comparisons.",
-  alternates: { canonical: "https://toolhub.org.in/guides" },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    siteName: "ToolHub",
-    url: "https://toolhub.org.in/guides",
-    title: "Practical Travel, Mileage & Fuel Cost Guides | ToolHub",
-    description:
-      "Step-by-step mathematical guides to calculate fuel running costs, real-world vehicle mileage, and commute budgets in India.",
-  },
-  twitter: {
-    card: "summary",
-    title: "Practical Travel, Mileage & Fuel Cost Guides | ToolHub",
-    description:
-      "Step-by-step mathematical guides to calculate fuel running costs, real-world vehicle mileage, and commute budgets in India.",
-  },
-};
+    "Step-by-step Indian guides: car running cost per km, Bigha/Guntha/Cent land units, CBSE/VTU/JNTU CGPA formulas, and 100 km petrol budgets.",
+  path: "/guides",
+});
 
 const collectionSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "ToolHub Practical Guides",
+  name: "Indian Fuel, Land & CGPA Formula Guides",
   description:
-    "Educational guides and worked formulas for Indian vehicle owners, daily commuters, and travelers.",
-  url: "https://toolhub.org.in/guides",
+    "Educational guides and worked formulas for Indian vehicle owners, commuters, property buyers, and students.",
+  url: `${SITE_URL}/guides`,
   inLanguage: "en-IN",
   publisher: {
     "@type": "Organization",
     name: "ToolHub",
-    url: "https://toolhub.org.in",
+    url: SITE_URL,
+  },
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: GUIDES.length,
+    itemListElement: GUIDES.map((guide, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: guide.title,
+      url: `${SITE_URL}${guide.href}`,
+      description: guide.description,
+    })),
   },
 };
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://toolhub.org.in/",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Guides",
-      item: "https://toolhub.org.in/guides",
-    },
-  ],
-};
-
-const guides = [
-  {
-    title: "Car Running Cost Per KM in India: Formula, Mileage & Fuel Comparison",
-    description:
-      "Learn the exact running cost formula, how to measure real-world mileage with the tank-to-tank method, and compare Petrol, Diesel, CNG, and EV running costs using illustrative examples.",
-    href: "/guides/car-running-cost-per-km-india",
-    badge: "New Guide",
-    badgeColor: "bg-blue-950 text-blue-300 border-blue-800/60",
-    readTime: "7 min read",
-    tags: ["Fuel Running Cost", "Tank-to-Tank", "Petrol / Diesel / CNG / EV"],
-  },
-  {
-    title: "How Much Petrol Will a 100 km Trip Cost? Formula, Mileage & Examples",
-    description:
-      "Calculate petrol volume (litres) and trip expenditure in ₹ for a 100 km drive across motorcycles, scooters, hatchbacks, sedans, and SUVs.",
-    href: "/guides/petrol-cost-for-100-km",
-    badge: "Travel Economics",
-    badgeColor: "bg-green-950 text-green-300 border-green-800/60",
-    readTime: "5 min read",
-    tags: ["100 km Trip", "Two-Wheelers", "Cars"],
-  },
-];
 
 export default function GuidesIndexPage() {
+  const companionCalculators = HOSTED_TOOLS.filter(
+    (tool) => tool.slug !== "word-character-counter"
+  );
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      <JsonLd data={collectionSchema} />
 
       <div className="max-w-5xl mx-auto px-4 py-12">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-gray-400">
-          <ol className="flex items-center gap-2">
-            <li>
-              <Link href="/" className="hover:text-blue-400 transition-colors">
-                Home
-              </Link>
-            </li>
-            <li>/</li>
-            <li className="text-gray-200 font-medium">Guides</li>
-          </ol>
-        </nav>
+        <Breadcrumbs
+          items={[{ name: "Home", href: "/" }, { name: "Guides" }]}
+        />
 
         {/* Header */}
         <header className="mb-10">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
-            Practical Travel &amp; Calculation Guides
+            Practical Fuel, Land &amp; CGPA Guides
           </h1>
           <p className="text-gray-300 text-base sm:text-lg max-w-3xl leading-relaxed">
-            Clear, formula-driven guides to help Indian commuters, drivers, and students understand
-            real-world fuel expenses, mileage tracking, and speed calculations.
+            Clear, formula-driven guides to help Indian commuters, drivers,
+            landowners, and students understand real-world fuel expenses,
+            regional land units, university CGPA formulas, and travel math.
           </p>
         </header>
 
         {/* Guides List */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-          {guides.map((guide) => (
+          {GUIDES.map((guide) => (
             <article
-              key={guide.href}
+              key={guide.slug}
               className="bg-gray-900 border border-gray-800 rounded-2xl p-6 flex flex-col gap-4 hover:border-blue-600/50 transition-all"
             >
               <div className="flex items-center justify-between gap-2">
@@ -130,23 +77,28 @@ export default function GuidesIndexPage() {
                 >
                   {guide.badge}
                 </span>
-                <span className="text-xs text-gray-500">{guide.readTime}</span>
+                <span className="text-xs text-gray-400">{guide.readTime}</span>
               </div>
 
               <div>
                 <h2 className="text-xl font-bold text-white mb-2 leading-snug">
-                  <Link href={guide.href} className="hover:text-blue-400 transition-colors">
+                  <Link
+                    href={guide.href}
+                    className="hover:text-blue-400 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  >
                     {guide.title}
                   </Link>
                 </h2>
-                <p className="text-sm text-gray-400 leading-relaxed">{guide.description}</p>
+                <p className="text-sm text-gray-400 leading-relaxed">
+                  {guide.description}
+                </p>
               </div>
 
               <div className="flex flex-wrap gap-2 mt-auto">
                 {guide.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded"
+                    className="bg-gray-800 text-gray-300 text-xs px-2 py-0.5 rounded"
                   >
                     {tag}
                   </span>
@@ -155,7 +107,7 @@ export default function GuidesIndexPage() {
 
               <Link
                 href={guide.href}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors w-fit mt-1"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors w-fit mt-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 Read Full Guide →
               </Link>
@@ -169,42 +121,25 @@ export default function GuidesIndexPage() {
             Ready to Calculate Your Own Numbers?
           </h2>
           <p className="text-sm text-gray-400 mb-6">
-            Skip the manual division and estimate your journey expenses or travel durations directly in your browser.
+            Skip manual conversions and calculate fuel budgets, land plots, GST,
+            loan EMIs, or travel times directly in your browser.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link
-              href="/tools/fuel-cost-calculator"
-              className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
-            >
-              <h3 className="text-white font-semibold group-hover:text-blue-400 transition-colors">
-                ⛽ Fuel Cost Calculator
-              </h3>
-              <p className="text-xs text-gray-400 mt-1">
-                Calculate trip fuel cost, cost per km, and monthly commute expenses.
-              </p>
-            </Link>
-            <Link
-              href="/tools/speed-distance-time"
-              className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
-            >
-              <h3 className="text-white font-semibold group-hover:text-blue-400 transition-colors">
-                ⏱️ Speed, Distance &amp; Time
-              </h3>
-              <p className="text-xs text-gray-400 mt-1">
-                Solve for trip speed, total distance, or journey duration.
-              </p>
-            </Link>
-            <Link
-              href="/tools/speed-converter"
-              className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group"
-            >
-              <h3 className="text-white font-semibold group-hover:text-blue-400 transition-colors">
-                🔁 Speed Unit Converter
-              </h3>
-              <p className="text-xs text-gray-400 mt-1">
-                Convert between km/h, mph, m/s, knots, ft/s, and Mach.
-              </p>
-            </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {companionCalculators.map((tool) => (
+              <Link
+                key={tool.slug}
+                href={tool.href}
+                className="p-4 rounded-xl bg-gray-950 border border-gray-800 hover:border-blue-500/50 transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              >
+                <h3 className="text-white font-semibold group-hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                  <span aria-hidden="true">{tool.icon}</span>
+                  <span>{tool.shortName}</span>
+                </h3>
+                <p className="text-xs text-gray-400 mt-1 leading-relaxed">
+                  {tool.description}
+                </p>
+              </Link>
+            ))}
           </div>
         </section>
       </div>

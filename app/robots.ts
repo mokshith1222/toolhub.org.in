@@ -6,10 +6,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [],
       },
     ],
     sitemap: "https://toolhub.org.in/sitemap.xml",
-    host: "https://toolhub.org.in",
   };
 }
