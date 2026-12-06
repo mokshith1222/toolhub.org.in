@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
 import { trackToolAction } from "@/lib/analytics";
 import { calculateSip } from "@/lib/calculators";
@@ -10,6 +11,13 @@ import {
   formatInr2,
   formatInrRounded,
 } from "@/lib/format";
+import {
+  buildToolShareUrl,
+  pickNumericParam,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+  type QueryParamMap,
+} from "@/lib/urlState";
 import { parseNumericInput } from "@/lib/validation";
 
 const MONTHLY_SIP_PRESETS: { label: string; value: string; numValue: number }[] = [
@@ -39,7 +47,77 @@ export default function SipCalculator() {
   const [showSchedule, setShowSchedule] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string>("");
+  const pathname = usePathname();
+  const hasHydratedUrlRef = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const m = pickNumericParam(sp, "m");
+        if (
+          m !== null &&
+          parseNumericInput(m, {
+            label: "Monthly SIP Amount",
+            required: true,
+            allowZero: false,
+            min: 1,
+          }).valid
+        ) {
+          setMonthlyInput(m);
+        }
+
+        const r = pickNumericParam(sp, "r");
+        if (
+          r !== null &&
+          parseNumericInput(r, {
+            label: "Expected Annual Return",
+            required: true,
+            allowZero: true,
+            min: 0,
+            max: 100,
+          }).valid
+        ) {
+          setRateInput(r);
+        }
+
+        const y = pickNumericParam(sp, "y");
+        if (
+          y !== null &&
+          parseNumericInput(y, {
+            label: "Investment Period",
+            required: true,
+            allowZero: false,
+            integerOnly: true,
+            min: 1,
+            max: 50,
+          }).valid
+        ) {
+          setYearsInput(y);
+        }
+
+        const su = pickNumericParam(sp, "su");
+        if (
+          su !== null &&
+          parseNumericInput(su, {
+            label: "Annual Step-Up",
+            required: true,
+            allowZero: true,
+            min: 0,
+            max: 100,
+          }).valid
+        ) {
+          setStepUpInput(su);
+        }
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -97,6 +175,31 @@ export default function SipCalculator() {
   const isResultValid = Boolean(sipResult && sipResult.valid);
   const calcError = sipResult && !sipResult.valid ? sipResult.error : "";
 
+  const trimmedMonthly = monthlyInput.trim();
+  const trimmedRate = rateInput.trim();
+  const trimmedYears = yearsInput.trim();
+  const trimmedStepUp = stepUpInput.trim() || "0";
+
+  const shareParams = useMemo<QueryParamMap>(() => {
+    if (!isResultValid) return {};
+    return {
+      m: trimmedMonthly,
+      r: trimmedRate,
+      y: trimmedYears,
+      su: trimmedStepUp,
+    };
+  }, [isResultValid, trimmedMonthly, trimmedRate, trimmedYears, trimmedStepUp]);
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current || !isResultValid) return;
+    syncBrowserQueryParams(shareParams);
+  }, [isResultValid, shareParams]);
+
+  const shareUrl = buildToolShareUrl(
+    pathname || "/tools/sip-calculator",
+    shareParams
+  );
+
   const monthlySliderVal = monthlyCheck.valid
     ? Math.min(100000, Math.max(500, Math.round(monthlyCheck.num / 500) * 500))
     : 10000;
@@ -141,7 +244,7 @@ ${stepUpLine}
 • Total Amount Invested: ₹${formatInrRounded(sipResult.totalInvested)}
 • Estimated Wealth Gained (Est. Returns): ₹${formatInrRounded(sipResult.estimatedReturns)}
 • Estimated Total Value: ₹${formatInrRounded(sipResult.totalValue)} (${sipResult.returnMultiple.toFixed(2)}×)
-Calculated via ToolHub (https://toolhub.org.in/tools/sip-calculator)`;
+Calculated via ToolHub (${shareUrl})`;
   })();
 
   const whatsAppUrl = sipSummaryText ? buildWhatsAppShareUrl(sipSummaryText) : "";

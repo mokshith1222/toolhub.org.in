@@ -1,10 +1,18 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { calculateLoanEmi } from "@/lib/calculators";
 import { copyTextSafe, formatInr2, formatInrRounded, buildWhatsAppShareUrl } from "@/lib/format";
 import { parseNumericInput } from "@/lib/validation";
 import { trackToolAction } from "@/lib/analytics";
+import {
+  buildToolShareUrl,
+  pickNumericParam,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+  type QueryParamMap,
+} from "@/lib/urlState";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
 
 type TenureUnit = "years" | "months";
@@ -63,7 +71,78 @@ export default function LoanEmiCalculator() {
   const [showSchedule, setShowSchedule] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string>("");
+  const pathname = usePathname();
+  const hasHydratedUrlRef = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const p = pickNumericParam(sp, "p");
+        if (
+          p !== null &&
+          parseNumericInput(p, {
+            label: "Loan Amount",
+            required: true,
+            allowZero: false,
+            min: 1,
+          }).valid
+        ) {
+          setPrincipalInput(p);
+        }
+
+        const r = pickNumericParam(sp, "r");
+        if (
+          r !== null &&
+          parseNumericInput(r, {
+            label: "Annual Interest Rate",
+            required: true,
+            allowZero: true,
+            min: 0,
+            max: 200,
+          }).valid
+        ) {
+          setRateInput(r);
+        }
+
+        const y = pickNumericParam(sp, "y");
+        const m = pickNumericParam(sp, "m");
+        if (
+          y !== null &&
+          parseNumericInput(y, {
+            label: "Tenure (Years)",
+            required: true,
+            allowZero: false,
+            integerOnly: true,
+            min: 1,
+            max: 30,
+          }).valid
+        ) {
+          setTenureUnit("years");
+          setTenureInput(y);
+        } else if (
+          m !== null &&
+          parseNumericInput(m, {
+            label: "Tenure (Months)",
+            required: true,
+            allowZero: false,
+            integerOnly: true,
+            min: 1,
+            max: 360,
+          }).valid
+        ) {
+          setTenureUnit("months");
+          setTenureInput(m);
+        }
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -109,6 +188,36 @@ export default function LoanEmiCalculator() {
 
   const isResultValid = Boolean(emiResult && emiResult.valid);
   const calcError = emiResult && !emiResult.valid ? emiResult.error : "";
+
+  const trimmedPrincipal = principalInput.trim();
+  const trimmedRate = rateInput.trim();
+  const trimmedTenure = tenureInput.trim();
+
+  const shareParams = useMemo<QueryParamMap>(() => {
+    if (!isResultValid) return {};
+    if (tenureUnit === "months") {
+      return {
+        p: trimmedPrincipal,
+        r: trimmedRate,
+        m: trimmedTenure,
+      };
+    }
+    return {
+      p: trimmedPrincipal,
+      r: trimmedRate,
+      y: trimmedTenure,
+    };
+  }, [isResultValid, tenureUnit, trimmedPrincipal, trimmedRate, trimmedTenure]);
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current || !isResultValid) return;
+    syncBrowserQueryParams(shareParams);
+  }, [isResultValid, shareParams]);
+
+  const shareUrl = buildToolShareUrl(
+    pathname || "/tools/loan-emi-calculator",
+    shareParams
+  );
 
   const handleTenureUnitChange = (nextUnit: TenureUnit) => {
     if (nextUnit === tenureUnit) return;
@@ -163,7 +272,7 @@ export default function LoanEmiCalculator() {
 • Monthly EMI: ₹${formatInr2(emiResult.monthlyEmi)}
 • Total Interest Payable: ₹${formatInr2(emiResult.totalInterest)} (${emiResult.interestSharePct.toFixed(1)}%)
 • Total Amount Payable: ₹${formatInr2(emiResult.totalPayable)}
-Calculated via ToolHub (https://toolhub.org.in/tools/loan-emi-calculator)`;
+Calculated via ToolHub (${shareUrl})`;
   })();
 
   const handleCopySummary = async () => {

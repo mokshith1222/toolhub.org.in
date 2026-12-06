@@ -1,6 +1,7 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
 import { trackToolAction } from "@/lib/analytics";
 import {
@@ -11,9 +12,19 @@ import {
   convertPercentageToCgpa,
 } from "@/lib/calculators";
 import { buildWhatsAppShareUrl, copyTextSafe } from "@/lib/format";
+import {
+  buildToolShareUrl,
+  pickEnumParam,
+  pickNumericParam,
+  type QueryParamMap,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+} from "@/lib/urlState";
 import { parseNumericInput } from "@/lib/validation";
 
 type CalculatorTab = "cgpa" | "reverse" | "marks";
+
+const TAB_IDS: readonly CalculatorTab[] = ["cgpa", "reverse", "marks"];
 
 const TAB_ORDER: { id: CalculatorTab; label: string }[] = [
   { id: "cgpa", label: "CGPA → Percentage" },
@@ -64,6 +75,7 @@ function getIndicativeClassBand(pct: number): string {
 export default function CgpaCalculator({
   initialSchemeId = DEFAULT_SCHEME,
 }: CgpaCalculatorProps) {
+  const pathname = usePathname();
   const [prevInitialScheme, setPrevInitialScheme] =
     useState<CgpaSchemeId>(initialSchemeId);
   const [activeTab, setActiveTab] = useState<CalculatorTab>("cgpa");
@@ -76,11 +88,38 @@ export default function CgpaCalculator({
   const [copyError, setCopyError] = useState<string>("");
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tabRefs = useRef<Partial<Record<CalculatorTab, HTMLButtonElement | null>>>({});
+  const hasHydratedUrlRef = useRef<boolean>(false);
 
   if (prevInitialScheme !== initialSchemeId) {
     setPrevInitialScheme(initialSchemeId);
     setSchemeId(initialSchemeId);
   }
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const urlTab = pickEnumParam(sp, "tab", TAB_IDS);
+        const urlScheme = pickEnumParam(sp, "s", SCHEME_ORDER);
+        const urlCgpa = pickNumericParam(sp, "v");
+        const urlPct = pickNumericParam(sp, "p");
+        const urlObtained = pickNumericParam(sp, "o");
+        const urlTotal = pickNumericParam(sp, "t");
+
+        if (urlTab) setActiveTab(urlTab);
+        if (urlScheme) setSchemeId(urlScheme);
+        if (urlCgpa !== null) setCgpaInput(urlCgpa);
+        if (urlPct !== null) setPctInput(urlPct);
+        if (urlObtained !== null) setObtainedInput(urlObtained);
+        if (urlTotal !== null) setTotalInput(urlTotal);
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -170,6 +209,31 @@ export default function CgpaCalculator({
           ? marksResult.percentage
           : null;
 
+  const validCgpaParam = isCgpaValid ? cgpaInput.trim() : undefined;
+  const validPctParam = isReverseValid ? pctInput.trim() : undefined;
+  const validObtainedParam = obtainedParsed.valid ? obtainedInput.trim() : undefined;
+  const validTotalParam = totalParsed.valid ? totalInput.trim() : undefined;
+
+  const activeUrlParams = useMemo<QueryParamMap>(() => {
+    if (activeTab === "cgpa") {
+      return { tab: "cgpa", s: schemeId, v: validCgpaParam };
+    }
+    if (activeTab === "reverse") {
+      return { tab: "reverse", s: schemeId, p: validPctParam };
+    }
+    return { tab: "marks", o: validObtainedParam, t: validTotalParam };
+  }, [activeTab, schemeId, validCgpaParam, validPctParam, validObtainedParam, validTotalParam]);
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current) return;
+    syncBrowserQueryParams(activeUrlParams);
+  }, [activeUrlParams]);
+
+  const shareUrl = buildToolShareUrl(
+    pathname || "/tools/cgpa-to-percentage",
+    activeUrlParams
+  );
+
   const handleTabSwitch = (nextTab: CalculatorTab) => {
     setActiveTab(nextTab);
     setCopied(false);
@@ -225,7 +289,7 @@ export default function CgpaCalculator({
 • Formula Applied: ${cgpaResult.formulaLabel}
 • Equivalent Percentage: ${cgpaResult.percentage.toFixed(2)}%
 • Indicative Band: ${getIndicativeClassBand(cgpaResult.percentage)}
-Calculated via ToolHub (https://toolhub.org.in/tools/cgpa-to-percentage)`;
+Calculated via ToolHub (${shareUrl})`;
     }
     if (activeTab === "reverse" && isReverseValid && reverseResult) {
       return `Percentage to CGPA Result (${activeScheme.name}):
@@ -233,14 +297,14 @@ Calculated via ToolHub (https://toolhub.org.in/tools/cgpa-to-percentage)`;
 • Formula Applied: CGPA = ${reverseResult.formulaLabel}
 • Equivalent CGPA: ${reverseResult.cgpa.toFixed(2)} / ${activeScheme.maxCgpa}
 • Indicative Band: ${getIndicativeClassBand(pctParsed.num)}
-Calculated via ToolHub (https://toolhub.org.in/tools/cgpa-to-percentage)`;
+Calculated via ToolHub (${shareUrl})`;
     }
     if (activeTab === "marks" && isMarksValid && marksResult) {
       return `Marks to Percentage Result:
 • Obtained Marks: ${obtainedParsed.num.toLocaleString("en-IN")} / ${totalParsed.num.toLocaleString("en-IN")}
 • Percentage: ${marksResult.percentage.toFixed(2)}%
 • Indicative Band: ${getIndicativeClassBand(marksResult.percentage)}
-Calculated via ToolHub (https://toolhub.org.in/tools/cgpa-to-percentage)`;
+Calculated via ToolHub (${shareUrl})`;
     }
     return "";
   };

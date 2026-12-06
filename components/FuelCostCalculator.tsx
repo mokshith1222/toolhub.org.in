@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { parseNumericInput, isSafeValue } from "@/lib/validation";
 import {
   formatInr2,
@@ -11,6 +12,15 @@ import {
 } from "@/lib/format";
 import { calculateFuelTrip, type FuelType } from "@/lib/calculators";
 import { trackToolAction } from "@/lib/analytics";
+import {
+  buildToolShareUrl,
+  pickBoolParam,
+  pickEnumParam,
+  pickNumericParam,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+  type QueryParamMap,
+} from "@/lib/urlState";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
 
 interface FuelConfig {
@@ -142,8 +152,110 @@ export default function FuelCostCalculator({
   const [commuteDays, setCommuteDays] = useState<string>("22");
   const [commuteIncludeReturn, setCommuteIncludeReturn] = useState<boolean>(true);
 
+  const pathname = usePathname();
+  const hasHydratedUrlRef = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const radioRefs = useRef<Partial<Record<FuelType, HTMLButtonElement | null>>>({});
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const f = pickEnumParam(sp, "f", FUEL_TYPES);
+        const eff = pickNumericParam(sp, "eff");
+        const p = pickNumericParam(sp, "p");
+        const targetFuel: FuelType = f ?? "petrol";
+
+        if (f !== null) {
+          setFuelType(f);
+        }
+
+        const validEff =
+          eff !== null &&
+          parseNumericInput(eff, {
+            label: "Mileage / Efficiency",
+            required: true,
+            allowZero: false,
+          }).valid
+            ? eff
+            : null;
+        const validPrice =
+          p !== null &&
+          parseNumericInput(p, {
+            label: "Fuel price",
+            required: true,
+            allowZero: true,
+          }).valid
+            ? p
+            : null;
+
+        if (validEff !== null || validPrice !== null) {
+          setFuelInputs((prev) => ({
+            ...prev,
+            [targetFuel]: {
+              efficiency: validEff ?? prev[targetFuel].efficiency,
+              price: validPrice ?? prev[targetFuel].price,
+            },
+          }));
+        }
+
+        const d = pickNumericParam(sp, "d");
+        if (
+          d !== null &&
+          parseNumericInput(d, {
+            label: "Distance",
+            required: true,
+            allowZero: true,
+          }).valid
+        ) {
+          setDistance(d);
+        }
+
+        const rt = pickBoolParam(sp, "rt");
+        if (rt !== null) {
+          setIsRoundTrip(rt);
+        }
+
+        const pax = pickNumericParam(sp, "pax");
+        if (
+          pax !== null &&
+          parseNumericInput(pax, {
+            label: "Passengers",
+            required: true,
+            integerOnly: true,
+            min: 1,
+            max: 100,
+          }).valid
+        ) {
+          setPassengers(pax);
+        }
+
+        const cd = pickNumericParam(sp, "cd");
+        if (
+          cd !== null &&
+          parseNumericInput(cd, {
+            label: "Working days",
+            required: true,
+            integerOnly: true,
+            min: 1,
+            max: 31,
+          }).valid
+        ) {
+          setCommuteDays(cd);
+        }
+
+        const cr = pickBoolParam(sp, "cr");
+        if (cr !== null) {
+          setCommuteIncludeReturn(cr);
+        }
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -279,6 +391,64 @@ export default function FuelCostCalculator({
   const isTripValid = Boolean(trip && trip.valid);
   const isCommuteValid = Boolean(trip && trip.valid && trip.commuteValid);
 
+  const trimmedDistance = distance.trim();
+  const trimmedEfficiency = efficiency.trim();
+  const trimmedPrice = price.trim();
+  const trimmedPassengers = passCheck.valid ? passengers.trim() || "1" : "1";
+  const trimmedCommuteDays = commuteDays.trim();
+  const hasCustomCommute =
+    isCommuteValid &&
+    commuteDaysCheck.valid &&
+    (trimmedCommuteDays !== "22" || !commuteIncludeReturn);
+  const shareCommuteDays = hasCustomCommute ? trimmedCommuteDays : undefined;
+  const shareCommuteReturn = hasCustomCommute
+    ? commuteIncludeReturn
+      ? "1"
+      : "0"
+    : undefined;
+
+  const shareParams: QueryParamMap = isTripValid
+    ? {
+        f: fuelType,
+        d: trimmedDistance,
+        eff: trimmedEfficiency,
+        p: trimmedPrice,
+        rt: isRoundTrip ? "1" : "0",
+        pax: trimmedPassengers,
+        cd: shareCommuteDays,
+        cr: shareCommuteReturn,
+      }
+    : {};
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current || !isTripValid) return;
+    syncBrowserQueryParams({
+      f: fuelType,
+      d: trimmedDistance,
+      eff: trimmedEfficiency,
+      p: trimmedPrice,
+      rt: isRoundTrip ? "1" : "0",
+      pax: trimmedPassengers,
+      cd: shareCommuteDays,
+      cr: shareCommuteReturn,
+    });
+  }, [
+    isTripValid,
+    fuelType,
+    trimmedDistance,
+    trimmedEfficiency,
+    trimmedPrice,
+    isRoundTrip,
+    trimmedPassengers,
+    shareCommuteDays,
+    shareCommuteReturn,
+  ]);
+
+  const shareUrl = buildToolShareUrl(
+    pathname || "/tools/fuel-cost-calculator",
+    shareParams
+  );
+
   const dailyPreviewDist = distCheck.valid
     ? commuteIncludeReturn
       ? distCheck.num * 2
@@ -340,7 +510,7 @@ export default function FuelCostCalculator({
       );
     }
 
-    lines.push("Calculated via ToolHub (https://toolhub.org.in/tools/fuel-cost-calculator)");
+    lines.push(`Calculated via ToolHub (${shareUrl})`);
     return lines.join("\n");
   })();
 

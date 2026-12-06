@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { parseNumericInput } from "@/lib/validation";
 import { formatAdaptiveIn, copyTextSafe, buildWhatsAppShareUrl } from "@/lib/format";
 import {
@@ -9,7 +10,17 @@ import {
   type LandUnit,
 } from "@/lib/calculators";
 import { trackToolAction } from "@/lib/analytics";
+import {
+  buildToolShareUrl,
+  pickEnumParam,
+  pickNumericParam,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+  type QueryParamMap,
+} from "@/lib/urlState";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
+
+const LAND_UNIT_KEYS = Object.keys(LAND_UNITS) as LandUnit[];
 
 const UNIT_ORDER: LandUnit[] = [
   "sqft",
@@ -72,7 +83,37 @@ export default function LandAreaConverter({
     setSourceUnit(initialUnit);
   }
 
+  const pathname = usePathname();
+  const hasHydratedUrlRef = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const v = pickNumericParam(sp, "v");
+        if (
+          v !== null &&
+          parseNumericInput(v, {
+            label: "Area value",
+            required: true,
+            allowZero: true,
+          }).valid
+        ) {
+          setInputValue(v);
+        }
+        const u = pickEnumParam(sp, "u", LAND_UNIT_KEYS);
+        if (u !== null) {
+          setSourceUnit(u);
+        }
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -99,6 +140,30 @@ export default function LandAreaConverter({
   const activeError =
     parsed.error || (conversion && !conversion.valid ? conversion.error : "");
   const isConversionValid = Boolean(parsed.valid && conversion && conversion.valid);
+
+  const trimmedInput = inputValue.trim();
+  const shareValue =
+    isConversionValid && !/^[0-9.,]+$/.test(trimmedInput)
+      ? String(parsed.num)
+      : trimmedInput;
+
+  const shareParams = useMemo<QueryParamMap>(() => {
+    if (!isConversionValid) return {};
+    return {
+      v: shareValue,
+      u: sourceUnit,
+    };
+  }, [isConversionValid, shareValue, sourceUnit]);
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current || !isConversionValid) return;
+    syncBrowserQueryParams(shareParams);
+  }, [isConversionValid, shareParams]);
+
+  const shareUrl = buildToolShareUrl(
+    pathname || "/tools/land-area-converter",
+    shareParams
+  );
 
   const handleCopyText = async (text: string, key: LandUnit | "all") => {
     clearCopyTimer();
@@ -140,7 +205,7 @@ export default function LandAreaConverter({
       ...UNIT_ORDER.map(
         (key) => `• ${LAND_UNITS[key].name}: ${formatAdaptiveIn(conversion.results[key])} ${LAND_UNITS[key].shortLabel}`
       ),
-      "Calculated via ToolHub (https://toolhub.org.in/tools/land-area-converter)",
+      `Calculated via ToolHub (${shareUrl})`,
     ];
     void handleCopyText(lines.join("\n"), "all");
   };
@@ -178,7 +243,7 @@ export default function LandAreaConverter({
         (key) =>
           `• ${LAND_UNITS[key].name}: ${formatAdaptiveIn(conversion.results[key])} ${LAND_UNITS[key].shortLabel}`
       ),
-      "Calculated via ToolHub (https://toolhub.org.in/tools/land-area-converter)",
+      `Calculated via ToolHub (${shareUrl})`,
     ].join("\n");
   })();
 

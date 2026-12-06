@@ -58,6 +58,14 @@ const { CGPA_UNIVERSITY_PAGES } = await import("../lib/cgpaPages");
 const { FUEL_ROUTE_PAGES } = await import("../lib/fuelRoutes");
 const { buildWhatsAppShareUrl, formatAdaptiveIn, formatInr2 } = await import("../lib/format");
 const { REGIONAL_LAND_PAGES } = await import("../lib/landPairs");
+const {
+  buildToolShareUrl,
+  pickBoolParam,
+  pickEnumParam,
+  pickIsoDateParam,
+  pickNumericParam,
+  serializeSearchParams,
+} = await import("../lib/urlState");
 const { isSafeValue, MAX_SUPPORTED_VALUE, parseNumericInput } = await import("../lib/validation");
 
 function assertApprox(actual: number, expected: number, tolerance = 1e-4, msg?: string) {
@@ -828,5 +836,30 @@ describe("CGPA_UNIVERSITY_PAGES & FUEL_ROUTE_PAGES integrity", () => {
       );
       assert.ok(route.faqs.length >= 4, `Expected >=4 FAQs on ${route.slug}`);
     }
+  });
+});
+
+describe("urlState deep-linking helpers", () => {
+  it("serializes safe params cleanly, builds canonical share URLs, and rejects unsafe param payloads", () => {
+    const shareUrl = buildToolShareUrl("/tools/fuel-cost-calculator", {
+      fuel: "petrol",
+      d: "250",
+      pax: "4",
+      empty: "",
+      omit: undefined,
+    });
+    assert.equal(shareUrl, "https://toolhub.org.in/tools/fuel-cost-calculator?fuel=petrol&d=250&pax=4");
+
+    assert.equal(buildToolShareUrl("/tools/land-area-converter"), "https://toolhub.org.in/tools/land-area-converter");
+    assert.equal(serializeSearchParams({ a: "1\n2", b: null }), "a=12");
+
+    const parsed = new URLSearchParams("v=100.5&u=cent&bad=<script>&rt=1&as=2026-08-01&badDate=2025-02-29");
+    assert.equal(pickNumericParam(parsed, "v"), "100.5");
+    assert.equal(pickNumericParam(parsed, "bad"), null);
+    assert.equal(pickEnumParam(parsed, "u", ["acre", "cent", "sqft"] as const), "cent");
+    assert.equal(pickEnumParam(parsed, "u", ["acre", "sqft"] as const), null);
+    assert.equal(pickBoolParam(parsed, "rt"), true);
+    assert.equal(pickIsoDateParam(parsed, "as"), "2026-08-01");
+    assert.equal(pickIsoDateParam(parsed, "badDate"), null);
   });
 });

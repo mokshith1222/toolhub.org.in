@@ -1,6 +1,7 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   calculateGst,
   type GstMode,
@@ -9,9 +10,19 @@ import {
 import { copyTextSafe, formatInr2, buildWhatsAppShareUrl } from "@/lib/format";
 import { parseNumericInput } from "@/lib/validation";
 import { trackToolAction } from "@/lib/analytics";
+import {
+  buildToolShareUrl,
+  pickEnumParam,
+  pickNumericParam,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+  type QueryParamMap,
+} from "@/lib/urlState";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
 
 const GST_SLABS = ["0.25", "3", "5", "12", "18", "28"] as const;
+const GST_MODES: readonly GstMode[] = ["exclusive", "inclusive"];
+const GST_SUPPLY_TYPES: readonly GstSupplyType[] = ["intra", "inter"];
 
 const DEFAULT_AMOUNT = "10000";
 const DEFAULT_RATE = "18";
@@ -23,7 +34,58 @@ export default function GstCalculator() {
   const [rateInput, setRateInput] = useState<string>(DEFAULT_RATE);
   const [copied, setCopied] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string>("");
+  const pathname = usePathname();
+  const hasHydratedUrlRef = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const a = pickNumericParam(sp, "a");
+        if (
+          a !== null &&
+          parseNumericInput(a, {
+            label: "Amount",
+            required: true,
+            allowZero: true,
+            min: 0,
+          }).valid
+        ) {
+          setAmountInput(a);
+        }
+
+        const r = pickNumericParam(sp, "r");
+        if (
+          r !== null &&
+          parseNumericInput(r, {
+            label: "GST Rate",
+            required: true,
+            allowZero: true,
+            min: 0,
+            max: 1000,
+          }).valid
+        ) {
+          setRateInput(r);
+        }
+
+        const parsedMode = pickEnumParam(sp, "mode", GST_MODES);
+        if (parsedMode !== null) {
+          setMode(parsedMode);
+        }
+
+        const parsedSup = pickEnumParam(sp, "sup", GST_SUPPLY_TYPES);
+        if (parsedSup !== null) {
+          setSupplyType(parsedSup);
+        }
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -53,6 +115,29 @@ export default function GstCalculator() {
 
   const isCalculationValid = Boolean(gstResult && gstResult.valid);
   const calculationError = gstResult && !gstResult.valid ? gstResult.error : "";
+
+  const trimmedAmount = amountInput.trim();
+  const trimmedRate = rateInput.trim();
+
+  const shareParams = useMemo<QueryParamMap>(() => {
+    if (!isCalculationValid) return {};
+    return {
+      a: trimmedAmount,
+      r: trimmedRate,
+      mode,
+      sup: supplyType,
+    };
+  }, [isCalculationValid, trimmedAmount, trimmedRate, mode, supplyType]);
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current || !isCalculationValid) return;
+    syncBrowserQueryParams(shareParams);
+  }, [isCalculationValid, shareParams]);
+
+  const shareUrl = buildToolShareUrl(
+    pathname || "/tools/gst-calculator",
+    shareParams
+  );
 
   const halfRateDisplay = rateCheck.valid
     ? Number((rateCheck.num / 2).toFixed(4)).toString()
@@ -101,7 +186,7 @@ export default function GstCalculator() {
 • Total GST (${rateCheck.num}%): ₹${formatInr2(gstResult.gstAmount)}
 ${splitLines}
 • Gross Total Payable: ₹${formatInr2(gstResult.totalAmount)}
-Calculated via ToolHub (https://toolhub.org.in/tools/gst-calculator)`;
+Calculated via ToolHub (${shareUrl})`;
   })();
 
   const handleCopyBreakdown = async () => {

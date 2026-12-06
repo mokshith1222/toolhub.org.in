@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { parseNumericInput } from "@/lib/validation";
 import { formatAdaptiveIn, copyTextSafe, buildWhatsAppShareUrl } from "@/lib/format";
 import {
@@ -8,6 +9,14 @@ import {
   convertSpeed,
   type SpeedUnit,
 } from "@/lib/calculators";
+import {
+  buildToolShareUrl,
+  pickEnumParam,
+  pickNumericParam,
+  type QueryParamMap,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+} from "@/lib/urlState";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
 
 const SPEED_UNIT_ORDER: SpeedUnit[] = ["kmh", "mph", "ms", "knot", "fts", "mach"];
@@ -26,6 +35,7 @@ const QUICK_PRESETS: {
 ];
 
 export default function SpeedConverter() {
+  const pathname = usePathname();
   const [inputValue, setInputValue] = useState<string>("100");
   const [sourceUnit, setSourceUnit] = useState<SpeedUnit>("kmh");
   const [targetUnit, setTargetUnit] = useState<SpeedUnit>("mph");
@@ -33,6 +43,30 @@ export default function SpeedConverter() {
   const [copyError, setCopyError] = useState<string>("");
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasHydratedUrlRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const urlValue = pickNumericParam(sp, "v");
+        const urlUnit = pickEnumParam(sp, "u", SPEED_UNIT_ORDER);
+
+        if (urlValue !== null) setInputValue(urlValue);
+        if (urlUnit) {
+          setSourceUnit(urlUnit);
+          if (urlUnit === "mph") {
+            setTargetUnit("kmh");
+          }
+        }
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -59,6 +93,22 @@ export default function SpeedConverter() {
   const activeError =
     parsed.error || (conversion && !conversion.valid ? conversion.error : "");
   const isConversionValid = Boolean(parsed.valid && conversion && conversion.valid);
+  const validSpeedParam = isConversionValid ? inputValue.trim() : undefined;
+
+  const activeUrlParams = useMemo<QueryParamMap>(
+    () => ({
+      v: validSpeedParam,
+      u: sourceUnit,
+    }),
+    [validSpeedParam, sourceUnit]
+  );
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current) return;
+    syncBrowserQueryParams(activeUrlParams);
+  }, [activeUrlParams]);
+
+  const shareUrl = buildToolShareUrl(pathname || "/tools/speed-converter", activeUrlParams);
 
   const handleQuickSelect = (val: string, unit: SpeedUnit) => {
     setInputValue(val);
@@ -107,7 +157,7 @@ export default function SpeedConverter() {
       ...SPEED_UNIT_ORDER.map(
         (u) => `• ${SPEED_UNITS[u].name}: ${formatAdaptiveIn(conversion.results[u])} ${SPEED_UNITS[u].symbol}`
       ),
-      "Calculated via ToolHub (https://toolhub.org.in/tools/speed-converter)",
+      `Calculated via ToolHub (${shareUrl})`,
     ];
     return lines.join("\n");
   })();

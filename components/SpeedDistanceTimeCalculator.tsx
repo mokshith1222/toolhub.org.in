@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { parseNumericInput, isSafeValue } from "@/lib/validation";
 import { formatAdaptiveIn, copyTextSafe, buildWhatsAppShareUrl } from "@/lib/format";
 import {
@@ -13,7 +14,19 @@ import {
   type SdtDistanceUnit,
   type SdtSpeedUnit,
 } from "@/lib/calculators";
+import {
+  buildToolShareUrl,
+  pickEnumParam,
+  pickNumericParam,
+  type QueryParamMap,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+} from "@/lib/urlState";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
+
+const SDT_MODES: readonly SdtMode[] = ["speed", "distance", "time"];
+const SDT_DISTANCE_UNITS: readonly SdtDistanceUnit[] = ["km", "miles", "meters"];
+const SDT_SPEED_UNITS: readonly SdtSpeedUnit[] = ["kmh", "mph", "ms", "knot"];
 
 interface SdtPreset {
   label: string;
@@ -64,6 +77,7 @@ const SDT_PRESETS: SdtPreset[] = [
 ];
 
 export default function SpeedDistanceTimeCalculator() {
+  const pathname = usePathname();
   const [mode, setMode] = useState<SdtMode>("speed");
 
   // Inputs
@@ -81,6 +95,37 @@ export default function SpeedDistanceTimeCalculator() {
   const [copyError, setCopyError] = useState<string>("");
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasHydratedUrlRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        const urlMode = pickEnumParam(sp, "mode", SDT_MODES);
+        const urlDist = pickNumericParam(sp, "d");
+        const urlDistUnit = pickEnumParam(sp, "du", SDT_DISTANCE_UNITS);
+        const urlSpeed = pickNumericParam(sp, "s");
+        const urlSpeedUnit = pickEnumParam(sp, "su", SDT_SPEED_UNITS);
+        const urlHours = pickNumericParam(sp, "h");
+        const urlMins = pickNumericParam(sp, "m");
+        const urlSecs = pickNumericParam(sp, "sec");
+
+        if (urlMode) setMode(urlMode);
+        if (urlDist !== null) setDistance(urlDist);
+        if (urlDistUnit) setDistanceUnit(urlDistUnit);
+        if (urlSpeed !== null) setSpeed(urlSpeed);
+        if (urlSpeedUnit) setSpeedUnit(urlSpeedUnit);
+        if (urlHours !== null) setTimeHours(urlHours);
+        if (urlMins !== null) setTimeMinutes(urlMins);
+        if (urlSecs !== null) setTimeSeconds(urlSecs);
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -267,6 +312,61 @@ export default function SpeedDistanceTimeCalculator() {
   const secsFieldError =
     mode !== "time" ? secsCheck.error || (durationZeroError ? " " : "") : "";
 
+  const validDistParam = distCheck.valid ? distance.trim() : undefined;
+  const validSpeedParam = speedCheck.valid && !speedZeroError ? speed.trim() : undefined;
+  const validHoursParam = hoursCheck.valid ? timeHours.trim() : undefined;
+  const validMinsParam = minsCheck.valid ? timeMinutes.trim() : undefined;
+  const validSecsParam = secsCheck.valid ? timeSeconds.trim() : undefined;
+
+  const activeUrlParams = useMemo<QueryParamMap>(() => {
+    if (mode === "speed") {
+      return {
+        mode: "speed",
+        d: validDistParam,
+        du: distanceUnit,
+        h: validHoursParam,
+        m: validMinsParam,
+        sec: validSecsParam,
+      };
+    }
+    if (mode === "distance") {
+      return {
+        mode: "distance",
+        s: validSpeedParam,
+        su: speedUnit,
+        h: validHoursParam,
+        m: validMinsParam,
+        sec: validSecsParam,
+      };
+    }
+    return {
+      mode: "time",
+      d: validDistParam,
+      du: distanceUnit,
+      s: validSpeedParam,
+      su: speedUnit,
+    };
+  }, [
+    mode,
+    validDistParam,
+    distanceUnit,
+    validSpeedParam,
+    speedUnit,
+    validHoursParam,
+    validMinsParam,
+    validSecsParam,
+  ]);
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current) return;
+    syncBrowserQueryParams(activeUrlParams);
+  }, [activeUrlParams]);
+
+  const shareUrl = buildToolShareUrl(
+    pathname || "/tools/speed-distance-time",
+    activeUrlParams
+  );
+
   const handlePreset = (preset: SdtPreset) => {
     setMode(preset.mode);
     setDistance(preset.distance);
@@ -299,7 +399,7 @@ export default function SpeedDistanceTimeCalculator() {
       `Calculated ${modeLabel}: ${resultDisplay}`,
       secondaryDisplay,
       formulaDisplay,
-      "Calculated via ToolHub (https://toolhub.org.in/tools/speed-distance-time)",
+      `Calculated via ToolHub (${shareUrl})`,
     ]
       .filter(Boolean)
       .join("\n");

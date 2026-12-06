@@ -1,10 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import RecentToolRecorder from "@/components/RecentToolRecorder";
 import { trackToolAction } from "@/lib/analytics";
 import { calculateExactAge, checkExamAgeEligibility } from "@/lib/calculators";
 import { buildWhatsAppShareUrl, copyTextSafe } from "@/lib/format";
+import {
+  buildToolShareUrl,
+  pickEnumParam,
+  pickIsoDateParam,
+  pickNumericParam,
+  type QueryParamMap,
+  readInitialSearchParams,
+  syncBrowserQueryParams,
+} from "@/lib/urlState";
 import { parseNumericInput } from "@/lib/validation";
 
 const DEFAULT_DOB = "2002-05-15";
@@ -53,6 +63,8 @@ const CATEGORY_RELAXATIONS: CategoryRelaxationOption[] = [
   { id: "pwbd_scst", label: "PwBD + SC/ST (+15 yrs)", years: 15 },
 ];
 
+const CATEGORY_IDS = CATEGORY_RELAXATIONS.map((cat) => cat.id);
+
 const DEFAULT_EXAM_LIMIT = EXAM_LIMIT_PRESETS[0]!;
 const DEFAULT_RELAXATION = 0;
 
@@ -98,6 +110,7 @@ function pluralize(count: number, singular: string, plural: string): string {
 }
 
 export default function AgeCalculator() {
+  const pathname = usePathname();
   const clientTodayIso = useSyncExternalStore(
     emptySubscribe,
     getLocalTodayIso,
@@ -112,6 +125,35 @@ export default function AgeCalculator() {
   const [copied, setCopied] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string>("");
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasHydratedUrlRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const sp = readInitialSearchParams();
+      if (sp) {
+        // Strict privacy: never read personal DOB from URL parameters
+        const urlTargetDate = pickIsoDateParam(sp, "as");
+        const urlMinAge = pickNumericParam(sp, "min");
+        const urlMaxAge = pickNumericParam(sp, "max");
+        const urlCategoryId = pickEnumParam(sp, "cat", CATEGORY_IDS);
+
+        if (urlTargetDate) setCustomTargetDate(urlTargetDate);
+        if (urlMinAge !== null) setMinAgeInput(urlMinAge);
+        if (urlMaxAge !== null) setBaseMaxAgeInput(urlMaxAge);
+        if (urlCategoryId) {
+          const matchedCat = CATEGORY_RELAXATIONS.find((cat) => cat.id === urlCategoryId);
+          if (matchedCat) {
+            setRelaxationYears(matchedCat.years);
+          }
+        }
+      }
+      hasHydratedUrlRef.current = true;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -181,6 +223,29 @@ export default function AgeCalculator() {
     CATEGORY_RELAXATIONS.find((cat) => cat.years === relaxationYears) ??
     CATEGORY_RELAXATIONS[0]!;
 
+  const validTargetDateParam = !targetFieldError ? targetDate.trim() : undefined;
+  const validMinAgeParam = minAgeCheck.valid ? minAgeInput.trim() : undefined;
+  const validMaxAgeParam = baseMaxCheck.valid ? baseMaxAgeInput.trim() : undefined;
+  const activeCategoryId = selectedCategory.id;
+
+  const activeUrlParams = useMemo<QueryParamMap>(
+    () => ({
+      as: validTargetDateParam,
+      min: validMinAgeParam,
+      max: validMaxAgeParam,
+      cat: activeCategoryId,
+    }),
+    [validTargetDateParam, validMinAgeParam, validMaxAgeParam, activeCategoryId]
+  );
+
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current) return;
+    // Strict privacy: never serialize personal DOB into URL query parameters
+    syncBrowserQueryParams(activeUrlParams);
+  }, [activeUrlParams]);
+
+  const shareUrl = buildToolShareUrl(pathname || "/tools/age-calculator", activeUrlParams);
+
   const isLeapDayDob = dobInput.trim().endsWith("-02-29");
   const isTodaySelected = targetDate === clientTodayIso;
 
@@ -212,7 +277,7 @@ export default function AgeCalculator() {
 • Exact Age: ${ageResult.years} ${pluralize(ageResult.years, "Year", "Years")}, ${ageResult.months} ${pluralize(ageResult.months, "Month", "Months")}, ${ageResult.days} ${pluralize(ageResult.days, "Day", "Days")}
 • Total Days: ${ageResult.totalDays.toLocaleString("en-IN")} days (${ageResult.totalWeeks.toLocaleString("en-IN")} weeks, ${ageResult.remainderWeekDays} days)
 ${birthdayLine}${examLines}
-Calculated via ToolHub (https://toolhub.org.in/tools/age-calculator)`;
+Calculated via ToolHub (${shareUrl})`;
   };
 
   const summaryText = buildSummaryText();
