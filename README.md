@@ -28,8 +28,10 @@ Free, client-side Indian online calculators, regional unit converters, and pract
 - `/guides/petrol-cost-for-100-km` — 100 km Petrol Trip Cost Guide
 
 ## Trust & Technical SEO Routes
-- `/about`, `/contact`, `/privacy-policy`, `/terms-of-service`
-- `/sitemap.xml` (`app/sitemap.ts`, 45 canonical URLs), `/robots.txt` (`app/robots.ts`), `/manifest.webmanifest` (`app/manifest.ts`)
+- `/about` (indexed E-E-A-T overview)
+- `/contact`, `/privacy-policy`, `/terms-of-service` (`HTTP 200` crawlable for users & AdSense bots, marked `noindex, follow` and omitted from `sitemap.xml`)
+- `/sitemap.xml` (`app/sitemap.ts`, 42 canonical indexable URLs), `/robots.txt` (`app/robots.ts`), `/manifest.webmanifest` (`app/manifest.ts`)
+- `proxy.ts` (single-hop `www.toolhub.org.in` -> `https://toolhub.org.in` canonical redirect)
 - `/ads.txt` (`public/ads.txt`)
 
 ## Running Locally & Verifying

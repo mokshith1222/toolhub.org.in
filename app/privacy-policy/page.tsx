@@ -7,6 +7,7 @@ export const metadata: Metadata = createPageMetadata({
   description:
     "Read the ToolHub Privacy Policy. Transparent information on client-side processing, localStorage convenience history, cookies, and hosting logs.",
   path: "/privacy-policy",
+  noindex: true,
   ogTitle: "Privacy Policy | ToolHub",
   ogDescription:
     "Transparent disclosures regarding client-side data handling, local browser storage, hosting logs, and advertising integrations.",
@@ -96,6 +97,22 @@ export default function PrivacyPolicyPage() {
             identifiers—never your calculation inputs—is never sent to any
             server, and can be removed at any time by clearing site data in your
             browser settings.
+          </p>
+          <p className="mt-2">
+            <strong className="text-gray-200">
+              Shareable Calculation Links (URL Parameters):
+            </strong>{" "}
+            When you use numeric or unit converters (such as Fuel Cost, Land
+            Area, CGPA, SIP, GST, Loan EMI, or Speed calculators), optional
+            non-personal calculation inputs may be mirrored into your
+            browser&apos;s address bar query parameters (for example{" "}
+            <code className="text-gray-200">?v=100&amp;u=kmh</code>) so you can
+            bookmark or share pre-filled calculations. For your privacy,{" "}
+            <strong className="text-gray-200">
+              personal Dates of Birth in the Age Calculator and pasted text in
+              the Word &amp; Character Counter are strictly excluded from URL
+              query parameters and share links.
+            </strong>
           </p>
         </section>
 

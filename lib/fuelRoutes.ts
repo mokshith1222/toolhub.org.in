@@ -12,6 +12,8 @@ export interface FuelRouteSpec {
   corridorName: string;
   estimatedDriveHours: string;
   corridorNotes: string;
+  workedTripTitle: string;
+  workedTripBody: string;
   faqs: FaqEntry[];
 }
 
@@ -30,6 +32,9 @@ export const FUEL_ROUTE_PAGES: FuelRouteSpec[] = [
     estimatedDriveHours: "4.5 – 5.5 hours (one way)",
     corridorNotes:
       "A standard Bengaluru–Tirupati road trip covers roughly 250 km one way (500 km round trip via Kolar and Chittoor). Remember to keep FASTag balance active for NHAI toll plazas and account for ghat climbing gradients up Tirumala hills, which slightly lower uphill mileage on petrol/CNG vehicles.",
+    workedTripTitle: "Illustrative 4-Person Weekend Group Split (Bengaluru–Tirupati)",
+    workedTripBody:
+      "Suppose 4 friends drive a petrol hatchback averaging 16 km/L over the 500 km round trip via Kolar and Chittoor at an illustrative ₹102/L. Total fuel needed = 500 ÷ 16 = 31.25 litres (₹3,187.50 total fuel, or ~₹796.88 per passenger excluding FASTag tolls and Tirumala hill parking).",
     faqs: [
       {
         question: "How much petrol is needed from Bangalore to Tirupati?",
@@ -67,6 +72,9 @@ export const FUEL_ROUTE_PAGES: FuelRouteSpec[] = [
     estimatedDriveHours: "2.0 – 2.5 hours (one way)",
     corridorNotes:
       "Following the NH 275 Expressway (Kengeri to Mysuru Ring Road), one-way travel averages 145 km (290 km return). Smooth expressway cruising typically yields higher mileage than city traffic unless driving over 100 km/h, where aerodynamic drag increases petrol and EV kWh consumption.",
+    workedTripTitle: "Illustrative Weekend Expressway Cost (Bengaluru–Mysuru)",
+    workedTripBody:
+      "On a 290 km same-day return drive along NH 275 in a CNG sedan averaging 24 km/kg (illustrative ₹82/kg), total CNG consumption is ~12.08 kg costing ~₹990.83 total fuel (approx. ₹330.28 each across 3 travellers before expressway FASTag tolls).",
     faqs: [
       {
         question: "How much fuel cost does Bangalore to Mysore take by car?",
@@ -104,6 +112,9 @@ export const FUEL_ROUTE_PAGES: FuelRouteSpec[] = [
     estimatedDriveHours: "9.0 – 10.5 hours (one way)",
     corridorNotes:
       "Covering roughly 560 km one way (1,120 km round trip via Kurnool and Kadapa), this long inter-state pilgrimage corridor requires planning fuel halts and FASTag budget alongside driver rest breaks.",
+    workedTripTitle: "Illustrative Family SUV Diesel Estimate (Hyderabad–Tirupati)",
+    workedTripBody:
+      "Driving an SUV delivering 20 km/L diesel over 1,120 km round trip via Kurnool and Kadapa at an illustrative ₹88/L consumes 56.00 litres of diesel (~₹4,928.00 total fuel for both directions before NH 44/40 FASTag tolls and ORR charges).",
     faqs: [
       {
         question: "How many litres of petrol does Hyderabad to Tirupati take?",
@@ -141,6 +152,9 @@ export const FUEL_ROUTE_PAGES: FuelRouteSpec[] = [
     estimatedDriveHours: "4.5 – 5.5 hours (one way)",
     corridorNotes:
       "Hyderabad to Vijayawada runs ~275 km along 4-laned NH 65 via Choutuppal and Suryapet. With consistent speeds and well-spaced fuel/EV charging hubs around Suryapet and Kodad, you can forecast fuel bills reliably.",
+    workedTripTitle: "Illustrative One-Way Carpool Check (Hyderabad–Vijayawada NH 65)",
+    workedTripBody:
+      "At 275 km one way in a petrol sedan averaging 16 km/L (illustrative ₹102/L), total fuel required is 17.19 litres (₹1,753.13), which comes to ₹438.28 per seat when split across 4 passengers.",
     faqs: [
       {
         question: "How much petrol cost is needed from Hyderabad to Vijayawada?",
@@ -178,6 +192,9 @@ export const FUEL_ROUTE_PAGES: FuelRouteSpec[] = [
     estimatedDriveHours: "2.5 – 3.5 hours (one way)",
     corridorNotes:
       "Depending on your Mumbai starting suburb and Pune destination, road distance via the Mumbai–Pune Expressway averages 150 km one way (300 km return). Lonavala–Khandala ghat ascents noticeably reduce uphill fuel economy for heavily loaded cars.",
+    workedTripTitle: "Illustrative 300 km Ghat & Expressway Return Trip (Mumbai–Pune)",
+    workedTripBody:
+      "A petrol car averaging 15 km/L across the 300 km return journey including Lonavala ghat climbs uses 20.00 litres of petrol (~₹2,040.00 at ₹102/L), or ₹510.00 per passenger in a 4-person cab/carpool before Expressway tolls.",
     faqs: [
       {
         question: "How much petrol is required from Mumbai to Pune?",
@@ -215,6 +232,9 @@ export const FUEL_ROUTE_PAGES: FuelRouteSpec[] = [
     estimatedDriveHours: "4.0 – 5.0 hours (one way)",
     corridorNotes:
       "Delhi to Jaipur covers ~280 km one way (560 km round trip) along NH 48 or the Sohna–Dausa NE-4 expressway alignment. High sustained cruising speeds on NE-4 reduce travel time but increase fuel burn past 100 km/h — adjust your mileage field accordingly.",
+    workedTripTitle: "Illustrative Weekend Highway Drive (Delhi–Jaipur NE-4 / NH 48)",
+    workedTripBody:
+      "Covering 560 km round trip in a diesel car averaging 20 km/L (illustrative ₹88/L) requires 28.00 litres costing ₹2,464.00 total fuel (~₹4.40/km direct fuel cost before NE-4/NH 48 expressway tolls).",
     faqs: [
       {
         question: "What is the petrol cost from Delhi to Jaipur by car?",

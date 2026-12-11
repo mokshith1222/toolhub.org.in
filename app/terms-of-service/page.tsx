@@ -7,6 +7,7 @@ export const metadata: Metadata = createPageMetadata({
   description:
     "Read the ToolHub Terms of Service. Clear terms governing the use of our free web calculators, unit converters, and informational resources.",
   path: "/terms-of-service",
+  noindex: true,
   ogTitle: "Terms of Service | ToolHub",
   ogDescription:
     "Terms of service governing the usage of ToolHub conversion tools, calculators, and informational resources.",

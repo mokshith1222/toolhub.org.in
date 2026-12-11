@@ -172,7 +172,7 @@ export const HOSTED_TOOLS: CatalogTool[] = [
 export const EXTERNAL_TOOLS: CatalogTool[] = [
   {
     slug: "gps-speedometer",
-    href: "https://speedometer.toolhub.org.in/",
+    href: "https://speedometer.toolhub.org.in",
     name: "Online GPS Speedometer",
     shortName: "GPS Speedometer",
     description:
@@ -246,11 +246,11 @@ export const GUIDES: CatalogGuide[] = [
 ];
 
 export const STATIC_ROUTES = [
-  { path: "/", lastModified: "2026-12-06T00:00:00.000Z", changeFrequency: "weekly" as const, priority: 1.0 },
-  { path: "/tools", lastModified: "2026-12-06T00:00:00.000Z", changeFrequency: "weekly" as const, priority: 0.9 },
-  { path: "/guides", lastModified: "2026-12-06T00:00:00.000Z", changeFrequency: "weekly" as const, priority: 0.85 },
-  { path: "/about", lastModified: "2026-12-06T00:00:00.000Z", changeFrequency: "monthly" as const, priority: 0.7 },
-  { path: "/contact", lastModified: "2026-11-22T00:00:00.000Z", changeFrequency: "monthly" as const, priority: 0.6 },
-  { path: "/privacy-policy", lastModified: "2026-12-06T00:00:00.000Z", changeFrequency: "yearly" as const, priority: 0.4 },
-  { path: "/terms-of-service", lastModified: "2026-11-22T00:00:00.000Z", changeFrequency: "yearly" as const, priority: 0.4 },
+  { path: "/", lastModified: "2026-12-11T00:00:00.000Z", changeFrequency: "weekly" as const, priority: 1.0, sitemapInclude: true },
+  { path: "/tools", lastModified: "2026-12-11T00:00:00.000Z", changeFrequency: "weekly" as const, priority: 0.9, sitemapInclude: true },
+  { path: "/guides", lastModified: "2026-12-11T00:00:00.000Z", changeFrequency: "weekly" as const, priority: 0.85, sitemapInclude: true },
+  { path: "/about", lastModified: "2026-12-11T00:00:00.000Z", changeFrequency: "monthly" as const, priority: 0.7, sitemapInclude: true },
+  { path: "/contact", lastModified: "2026-11-22T00:00:00.000Z", changeFrequency: "monthly" as const, priority: 0.6, sitemapInclude: false },
+  { path: "/privacy-policy", lastModified: "2026-12-11T00:00:00.000Z", changeFrequency: "yearly" as const, priority: 0.4, sitemapInclude: false },
+  { path: "/terms-of-service", lastModified: "2026-12-11T00:00:00.000Z", changeFrequency: "yearly" as const, priority: 0.4, sitemapInclude: false },
 ];

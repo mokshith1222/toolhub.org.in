@@ -6,6 +6,7 @@ export interface PageMetadataOptions {
   absoluteTitle?: boolean;
   description: string;
   path: string;
+  noindex?: boolean;
   ogTitle?: string;
   ogDescription?: string;
   type?: "website" | "article";
@@ -16,7 +17,8 @@ export interface PageMetadataOptions {
 
 export function canonicalUrlForPath(path: string): string {
   if (!path || path === "/") return SITE_URL;
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const cleanPath = path.startsWith("/") ? path.replace(/\/+$/, "") : `/${path.replace(/\/+$/, "")}`;
+  return `${SITE_URL}${cleanPath}`;
 }
 
 export function createPageMetadata(opts: PageMetadataOptions): Metadata {
@@ -24,20 +26,25 @@ export function createPageMetadata(opts: PageMetadataOptions): Metadata {
   const fullTitle = opts.absoluteTitle ? opts.title : `${opts.title} | ToolHub`;
   const ogTitle = opts.ogTitle ?? fullTitle;
   const ogDesc = opts.ogDescription ?? opts.description;
+  const shouldIndex = !opts.noindex;
 
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description: opts.description,
     alternates: { canonical },
     robots: {
-      index: true,
+      index: shouldIndex,
       follow: true,
       googleBot: {
-        index: true,
+        index: shouldIndex,
         follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
+        ...(shouldIndex
+          ? {
+              "max-video-preview": -1,
+              "max-image-preview": "large",
+              "max-snippet": -1,
+            }
+          : {}),
       },
     },
     openGraph: {

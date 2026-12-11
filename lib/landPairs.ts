@@ -13,6 +13,8 @@ export interface RegionalLandSpec {
   highlightUnits: LandUnit[];
   defaultInput: string;
   leadSummary: string;
+  workedExampleTitle: string;
+  workedExampleBody: string;
   localDocumentNote: string;
   legalCaveat: string;
   faqs: { question: string; answerText: string }[];
@@ -36,6 +38,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "In standard Uttar Pradesh Pucca Bigha measurements (also used across large parts of Rajasthan and Bihar), 1 Pucca Bigha equals 27,225 square feet (3,025 square yards / Gaj, or 5/8 Acre).",
+    workedExampleTitle: "Worked UP Farmland Check: 2.5 Pucca Bigha Agricultural Holding",
+    workedExampleBody:
+      "Suppose an agricultural deed in Barabanki or Prayagraj quotes 2.5 Pucca Bighas. Multiply 2.5 × 27,225 sq ft = 68,062.5 sq ft (7,562.5 Gaj, or 1.5625 Acres). Dividing 68,062.5 by 1,07,639.10 gives ~0.6323 Hectares matching UP Bhulekh Khatauni entries.",
     localDocumentNote:
       "UP Khatauni and Bhulekh revenue records report statutory land holdings in Hectares; verify whether your tehsil follows the Pucca Bigha (27,225 sq ft) or a local Kachcha Bigha convention before signing.",
     legalCaveat:
@@ -73,6 +78,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "Across West Bengal and Assam, 1 standardized Bigha equals 14,400 square feet, subdivided into 20 Kathas (720 sq ft per Katha) or 33.0578 Dismil (Cents).",
+    workedExampleTitle: "Worked Bengal Plot Example: 1 Bigha 5 Katha Land Parcel",
+    workedExampleBody:
+      "In districts around Kolkata, Howrah, or Siliguri, 1 Bigha + 5 Kathas equals 25 Kathas total. Multiplying 25 × 720 sq ft gives 18,000 sq ft (1.25 West Bengal Bighas, or ~41.32 Dismil / Decimals on a Banglarbhumi Khatian extract).",
     localDocumentNote:
       "Banglarbhumi Khatian and Parcha extracts record plots in Acres and Decimals (1 Acre = 100 Decimals/Dismil = 3.025 West Bengal Bighas).",
     legalCaveat:
@@ -110,6 +118,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "In the standard 16-Guntha convention widely used in Gujarat, 1 Vigha equals 17,424 square feet (16 Gunthas × 1,089 sq ft, or exactly 0.40 Acre / 2/5 Acre).",
+    workedExampleTitle: "Worked Gujarat Revenue Check: 3 Vigha Farm Plot (48 Guntha)",
+    workedExampleBody:
+      "For an agricultural plot measuring 3 standard Gujarat Vighas near Vadodara or Anand, 3 × 16 Gunthas = 48 Gunthas = 52,272 sq ft (1.20 Acres or ~4,856.23 sq m on AnyROR 7/12 records).",
     localDocumentNote:
       "AnyROR 7/12 and 8A extracts in Gujarat report official rural land area in Hectare-Are-Sq Meter; 1 Hectare equals approximately 6.178 standard 16-Guntha Vighas.",
     legalCaveat:
@@ -147,6 +158,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "1 Guntha (or Gunta) equals exactly 1,089 square feet (a 33 ft × 33 ft square, 121 sq yd, or ~101.17 sq m). Exactly 40 Gunthas make 1 Acre (43,560 sq ft).",
+    workedExampleTitle: "Worked Pune / Satara Plot Example: 3.5 Guntha Residential NA Plot",
+    workedExampleBody:
+      "A 3.5-Guntha NA plot around Pune or Kolhapur measures 3.5 × 1,089 = 3,811.5 sq ft (~354.10 sq m). On a Maharashtra Satbara (7/12) extract printed in Hectare-Are, this reads as ~0.0354 Hectares (3.54 Ares).",
     localDocumentNote:
       "On Maharashtra 7/12 (Satbara) and Karnataka RTC Pahani extracts, survey areas are printed in Hectare-Are (`He.Are`); 1 Are = 100 sq m ≈ 1,076.39 sq ft (very close to, though 1.17% smaller than, 1 Guntha = 101.17 sq m).",
     legalCaveat:
@@ -183,6 +197,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "10",
     leadSummary:
       "1 Cent equals 1/100th of an Acre—exactly 435.6 square feet (48.4 square yards or ~40.47 square meters). The identical unit is called Dismil or Decimal in East India.",
+    workedExampleTitle: "Worked Kerala / Coimbatore House Plot: 7.5 Cents",
+    workedExampleBody:
+      "A 7.5-Cent house plot in Kochi, Thrissur, or Coimbatore equals 7.5 × 435.6 = 3,267 sq ft (363 sq yd or ~303.51 sq m = 3.035 Ares on Kerala Thandapper deeds).",
     localDocumentNote:
       "Residential plots across Kerala and Tamil Nadu are frequently quoted in Cents (e.g., 5 Cents = 2,178 sq ft, 10 Cents = 4,356 sq ft) alongside official Ares/Sq Meters on Patta and Thandapper deeds.",
     legalCaveat:
@@ -219,6 +236,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "In Chennai and urban Tamil Nadu real estate, 1 Ground equals exactly 2,400 square feet—typically laid out as a 40 ft × 60 ft rectangular house plot (~5.51 Cents or 222.97 sq m).",
+    workedExampleTitle: "Worked Chennai Layout Check: 1.5 Grounds Corner Plot",
+    workedExampleBody:
+      "A 1.5-Ground plot (60 ft × 60 ft) in Velachery or Anna Nagar measures 1.5 × 2,400 = 3,600 sq ft, equal to ~8.264 Cents or 334.45 sq m on CMDA layout drawings.",
     localDocumentNote:
       "CMDA approvals, EC records, and Tamil Nadu Patta/Chitta transfers express official site area in Square Meters or Hectares/Ares (2,400 sq ft ≈ 222.97 sq m).",
     legalCaveat:
@@ -253,6 +273,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "10",
     leadSummary:
       "Under the widely used Nellore, Tirupati, and Chittoor standard in Andhra Pradesh, 1 Ankanam equals 72 square feet (8 square yards / Gaj, or 6.689 sq m).",
+    workedExampleTitle: "Worked Tirupati / Nellore Example: 30 Ankanam House Plot",
+    workedExampleBody:
+      "A 30-Ankanam residential site (36 ft × 60 ft) in Tirupati or Nellore equals 30 × 72 = 2,160 sq ft (240 sq yd / Gaj), or ~4.959 Cents (just under 5 Cents).",
     localDocumentNote:
       "Plot buyers in Nellore and Tirupati commonly compare Ankanam prices against Cents (1 Cent = 435.6 sq ft = 6.05 Ankanams).",
     legalCaveat:
@@ -287,6 +310,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "In standardized Jamabandi revenue settlements across Punjab, Haryana, Himachal Pradesh, and Jammu & Kashmir, 1 Kanal equals 5,445 square feet (20 Marlas of 272.25 sq ft each, or 605 sq yd / Gaj).",
+    workedExampleTitle: "Worked Mohali / Ludhiana Example: 1 Kanal Residential Kothi",
+    workedExampleBody:
+      "One full Kanal measures 20 Marlas = 605 sq yd (Gaj) = 5,445 sq ft (~505.86 sq m). Half of that—10 Marlas—equals 2,722.5 sq ft (302.5 Gaj).",
     localDocumentNote:
       "Jamabandi Fard records show agricultural holdings in Kanal-Marla (8 Kanals = 160 Marlas = 1 Acre / Killa).",
     legalCaveat:
@@ -322,6 +348,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "In West Bengal and Assam, 1 Katha equals 720 square feet (80 square yards or ~66.89 square meters), and 20 Kathas make 1 local Bigha (14,400 sq ft).",
+    workedExampleTitle: "Worked Kolkata / Guwahati Example: 4 Katha Urban Plot",
+    workedExampleBody:
+      "A 4-Katha residential plot in Salt Lake, Rajarhat, or Guwahati measures 4 × 720 = 2,880 sq ft (320 sq yd), which equals ~6.612 Decimals/Dismil.",
     localDocumentNote:
       "For residential plots in Kolkata, Howrah, and Guwahati, buyers regularly convert Kathas to Decimals (1 Katha ≈ 1.6529 Dismil/Cent) and Square Feet.",
     legalCaveat:
@@ -357,6 +386,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "An Acre is standardized nationwide at 43,560 square feet (4,840 square yards / Gaj or ~4,046.86 square meters). It divides neatly into exactly 40 Gunthas or 100 Cents (Dismil).",
+    workedExampleTitle: "Worked Pan-India Comparison: Splitting a 2 Acre Parcel",
+    workedExampleBody:
+      "A 2-Acre parcel equals 87,120 sq ft nationwide—translating to 80 Gunthas in Maharashtra, 200 Cents in Kerala/AP, 16 Kanals in Punjab, or ~0.8094 Hectares on revenue abstracts.",
     localDocumentNote:
       "Because an Acre never changes between Indian states, it serves as the cleanest universal bridge when comparing plots across regional units like Bigha, Kanal, Ground, or Guntha.",
     legalCaveat:
@@ -392,6 +424,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "100",
     leadSummary:
       "Across Delhi NCR, Noida, Gurgaon, Haryana, Punjab, and Rajasthan residential colonies, 1 Gaj equals 1 Square Yard—exactly 9 square feet (e.g., a 100 Gaj plot measures 900 sq ft, and a 200 Gaj plot measures 1,800 sq ft).",
+    workedExampleTitle: "Worked Delhi NCR Builder-Floor Check: 150 Gaj vs 200 Gaj",
+    workedExampleBody:
+      "In Rohini, Dwarka, or Gurugram builder-floor colonies, a 150 Gaj plot equals 1,350 sq ft (~125.42 sq m) and a 200 Gaj plot equals 1,800 sq ft (~167.23 sq m).",
     localDocumentNote:
       "Residential sale deeds and RERA registry quotes convert Gaj to Square Meters at 1 Gaj = 0.836127 sq m (e.g., 100 Gaj = 83.61 sq m).",
     legalCaveat:
@@ -427,6 +462,9 @@ export const REGIONAL_LAND_PAGES: RegionalLandSpec[] = [
     defaultInput: "1",
     leadSummary:
       "1 Hectare is the metric base unit used on statutory Indian land records (7/12 Satbara, Khatauni, RTC, Patta). It equals 10,000 square meters, 1,07,639.10 square feet, ~2.47105 Acres, or ~98.842 Gunthas.",
+    workedExampleTitle: "Worked 7/12 Revenue Extract Check: Reading `1.25.00 Ha` (He.Are)",
+    workedExampleBody:
+      "An extract reading 1.25 Hectares equals 12,500 sq m = 1,34,548.88 sq ft, which converts to ~3.0888 Acres or ~123.55 Gunthas (~308.88 Cents).",
     localDocumentNote:
       "Because state records divide Hectares into 100 Ares (where 1 Are = 100 sq m ≈ 1,076.39 sq ft), enter decimal Hectares directly (e.g., 0.40 ha for 40 Are) to read exact Acres, Gunthas, and Sq Ft.",
     legalCaveat:

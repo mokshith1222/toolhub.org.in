@@ -120,9 +120,20 @@ export default async function RegionalLandPairPage({
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
             {spec.h1}
           </h1>
-          <p className="text-gray-300 text-base sm:text-lg leading-relaxed max-w-3xl">
+          <p className="text-gray-300 text-base sm:text-lg leading-relaxed max-w-3xl mb-4">
             {spec.leadSummary}
           </p>
+          <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-xs sm:text-sm text-gray-300 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong className="text-white">Exact Conversion Key ({spec.regionLabel}):</strong>{" "}
+              <span className="font-mono text-blue-300">
+                1 {fromDef.shortLabel} = {formatAdaptiveIn(fromDef.sqftPerUnit)} sq ft
+              </span>
+            </span>
+            <span className="text-gray-400">
+              {oneUnitConv.valid ? `${formatAdaptiveIn(oneUnitConv.results.sqm)} sq m` : ""} · Instant Browser Tool
+            </span>
+          </div>
         </header>
 
         {/* Pre-Configured Interactive Land Area Converter */}
@@ -135,7 +146,7 @@ export default async function RegionalLandPairPage({
         {/* SSR Quick Conversion Reference Table (1 to 100 units) */}
         <section className="mt-8 bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
           <h2 className="text-2xl font-bold text-white mb-2">
-            Quick Conversion Reference Table ({fromDef.name})
+            {spec.regionLabel}: {fromDef.name} Quick Conversion Chart (1–100)
           </h2>
           <p className="text-xs sm:text-sm text-gray-400 mb-4">
             Standardized equivalents for 1 to 100 {fromDef.name} ({fromDef.shortLabel}) under{" "}
@@ -186,6 +197,16 @@ export default async function RegionalLandPairPage({
               </tbody>
             </table>
           </div>
+        </section>
+
+        {/* Worked Real-World Plot Scenario & Local Caveats */}
+        <section className="mt-8 bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 mb-8">
+          <h2 className="text-xl font-bold text-white mb-2">
+            {spec.workedExampleTitle}
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+            {spec.workedExampleBody}
+          </p>
         </section>
 
         {/* Regional Revenue Document & Legal Caveat Cards */}

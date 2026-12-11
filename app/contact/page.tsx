@@ -10,6 +10,7 @@ export const metadata: Metadata = createPageMetadata({
   description:
     "Get in touch with the creator of ToolHub. Send feedback, suggest new calculators or conversion utilities, or report an issue.",
   path: "/contact",
+  noindex: true,
   ogTitle: "Contact ToolHub – Feedback & Inquiries",
   ogDescription:
     "Send feedback, tool suggestions, or bug reports directly to the creator of ToolHub.",

@@ -18,9 +18,10 @@ export function serializeSearchParams(params: QueryParamMap): string {
 
 export function buildToolShareUrl(pathname: string, params?: QueryParamMap): string {
   const normalizedPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  const basePath = normalizedPath === "/" ? "" : normalizedPath.replace(/\/+$/, "");
+  const isRoot = normalizedPath === "/";
+  const baseUrl = isRoot ? SITE_URL : `${SITE_URL}${normalizedPath.replace(/\/+$/, "")}`;
   const query = params ? serializeSearchParams(params) : "";
-  return query ? `${SITE_URL}${basePath}?${query}` : `${SITE_URL}${basePath}`;
+  return query ? `${baseUrl}?${query}` : baseUrl;
 }
 
 export function syncBrowserQueryParams(params: QueryParamMap): void {

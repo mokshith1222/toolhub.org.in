@@ -5,7 +5,9 @@ import { FUEL_ROUTE_PAGES } from "@/lib/fuelRoutes";
 import { REGIONAL_LAND_PAGES } from "@/lib/landPairs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter(
+    (route) => route.sitemapInclude
+  ).map((route) => ({
     url: route.path === "/" ? SITE_URL : `${SITE_URL}${route.path}`,
     lastModified: new Date(route.lastModified),
     changeFrequency: route.changeFrequency,

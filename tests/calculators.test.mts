@@ -54,8 +54,10 @@ const {
   toKm,
 } = await import("../lib/calculators");
 
+const { STATIC_ROUTES } = await import("../lib/catalog");
 const { CGPA_UNIVERSITY_PAGES } = await import("../lib/cgpaPages");
 const { FUEL_ROUTE_PAGES } = await import("../lib/fuelRoutes");
+const { canonicalUrlForPath } = await import("../lib/metadata");
 const { buildWhatsAppShareUrl, formatAdaptiveIn, formatInr2 } = await import("../lib/format");
 const { REGIONAL_LAND_PAGES } = await import("../lib/landPairs");
 const {
@@ -835,12 +837,23 @@ describe("CGPA_UNIVERSITY_PAGES & FUEL_ROUTE_PAGES integrity", () => {
         `Route metaDescription invalid (${route.metaDescription.length}): ${route.slug}`
       );
       assert.ok(route.faqs.length >= 4, `Expected >=4 FAQs on ${route.slug}`);
+      assert.ok(route.workedTripTitle.trim().length > 0 && route.workedTripBody.trim().length > 0);
+    }
+    for (const land of REGIONAL_LAND_PAGES) {
+      assert.ok(land.workedExampleTitle.trim().length > 0 && land.workedExampleBody.trim().length > 0);
     }
   });
 });
 
-describe("urlState deep-linking helpers", () => {
-  it("serializes safe params cleanly, builds canonical share URLs, and rejects unsafe param payloads", () => {
+describe("urlState & canonical root consistency", () => {
+  it("serializes safe params cleanly, aligns root trailing slash, and excludes legal boilerplate from sitemap", () => {
+    assert.equal(canonicalUrlForPath("/"), "https://toolhub.org.in");
+    assert.equal(canonicalUrlForPath("/tools/land-area-converter"), "https://toolhub.org.in/tools/land-area-converter");
+    assert.equal(buildToolShareUrl("/"), "https://toolhub.org.in");
+
+    const sitemapStaticPaths = STATIC_ROUTES.filter((r) => r.sitemapInclude).map((r) => r.path);
+    assert.deepEqual(sitemapStaticPaths, ["/", "/tools", "/guides", "/about"]);
+
     const shareUrl = buildToolShareUrl("/tools/fuel-cost-calculator", {
       fuel: "petrol",
       d: "250",

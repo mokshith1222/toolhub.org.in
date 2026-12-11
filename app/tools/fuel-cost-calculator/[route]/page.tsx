@@ -186,13 +186,22 @@ export default async function FuelRoutePage({
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
             {route.title}
           </h1>
-          <p className="text-gray-300 text-base sm:text-lg leading-relaxed max-w-3xl">
+          <p className="text-gray-300 text-base sm:text-lg leading-relaxed max-w-3xl mb-4">
             Estimate petrol, diesel, CNG, or EV charging expenses for the{" "}
             <strong className="text-white">
               {route.fromCity} to {route.toCity} ({route.distanceKm} km one way)
             </strong>{" "}
             corridor, toggle round-trip budgets, and split the fuel bill cleanly on WhatsApp.
           </p>
+          <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-xs sm:text-sm text-gray-300 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong className="text-white">Corridor Route:</strong>{" "}
+              <span className="text-blue-300">{route.corridorName}</span>
+            </span>
+            <span className="text-gray-400">
+              Drive: {route.estimatedDriveHours} · 1-Way {route.distanceKm} km
+            </span>
+          </div>
         </header>
 
         {/* Pre-Configured Interactive Fuel Cost Calculator */}
@@ -225,6 +234,11 @@ export default async function FuelRoutePage({
           </div>
 
           <p className="text-sm text-gray-300 leading-relaxed mb-4">{route.corridorNotes}</p>
+
+          <div className="bg-gray-950 border border-gray-800 rounded-xl p-4 mb-4">
+            <h3 className="text-sm font-bold text-white mb-1">{route.workedTripTitle}</h3>
+            <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">{route.workedTripBody}</p>
+          </div>
 
           <div className="bg-yellow-950/30 border border-yellow-800/50 rounded-xl p-4 text-xs sm:text-sm text-yellow-200 leading-relaxed">
             <strong>FASTag &amp; Local Fuel Rate Note:</strong> Estimates reflect direct fuel or
