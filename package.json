@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/calculators.test.mts",
+    "test": "node --experimental-strip-types --test tests/calculators.test.mts",
     "indexnow": "node scripts/indexnow-ping.mjs"
   },
   "dependencies": {
